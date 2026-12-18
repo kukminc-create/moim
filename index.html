@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👥 모임 회비판 (총무용) | 국민컴퓨터학원</title>
+<style>
+  :root{
+    --bg:#f7f4ef; --card:#fff; --ink:#2a2016; --muted:#74665a;
+    --brand:#b3541e; --brand-dark:#8a3d12; --brand-soft:#fdeede;
+    --ok:#15803d; --ok-soft:#e3f5e8; --bad:#c0392b; --bad-soft:#ffe9e6;
+    --blue:#1f5fd6; --blue-soft:#e7f0ff;
+    --line:#e6dccd; --shadow:0 6px 18px rgba(42,32,22,.08);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{font-size:18px;}
+  body{
+    margin:0; background:linear-gradient(180deg,#f8ead9 0,#f7f4ef 300px); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    line-height:1.6; min-height:100vh; display:flex; flex-direction:column;
+  }
+  .wrap{width:100%; max-width:900px; margin:0 auto; padding:18px 16px 28px; flex:1;}
+  header.app-head{text-align:center; padding:8px 0 4px;}
+  header.app-head h1{font-size:1.6rem; margin:0 0 6px; letter-spacing:-.5px;}
+  header.app-head p{margin:0; color:var(--muted); font-size:.95rem;}
+  .card{background:var(--card); border-radius:20px; box-shadow:var(--shadow); padding:20px 18px; margin-top:16px; border:1px solid rgba(230,220,205,.8);}
+  h2{font-size:1.2rem; margin:0 0 12px;}
+  .note{color:var(--muted); font-size:.9rem; margin:8px 0 0;}
+  .chips{display:flex; flex-wrap:wrap; gap:10px;}
+  .chip{
+    border:2px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:10px 20px; min-height:52px; font-size:1.05rem; font-weight:900; font-family:inherit;
+    cursor:pointer; transition:transform .08s, background .15s, border-color .15s;
+  }
+  .chip:active{transform:scale(.96);}
+  .chip.on{background:var(--brand); border-color:var(--brand); color:#fff;}
+  .chip.add-chip{border-style:dashed; color:var(--brand-dark); background:#fffaf4;}
+  .inline-add{display:flex; gap:10px; margin-top:12px;}
+  .inline-add .input{flex:1;}
+  .inline-add .btn{flex:0 0 auto; white-space:nowrap;}
+  /* ===== 큰 탭 3개 ===== */
+  .main-tabs{
+    position:sticky; top:0; z-index:30;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+    margin:14px 0 0; padding:8px 0 10px; background:rgba(247,244,239,.96);
+  }
+  .tab-btn{
+    min-height:78px; border-radius:18px; border:2px solid var(--line); background:#fff;
+    color:var(--ink); font-family:inherit; font-weight:900; font-size:1.08rem; line-height:1.25;
+    padding:10px 6px; cursor:pointer; box-shadow:0 3px 0 rgba(42,32,22,.14);
+    transition:transform .08s, background .15s, color .15s, border-color .15s;
+    word-break:keep-all;
+  }
+  .tab-btn:active{transform:scale(.97);}
+  .tab-btn.on{background:var(--brand); border-color:var(--brand-dark); color:#fff; box-shadow:0 3px 0 var(--brand-dark);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+  .group-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:4px;}
+  .group-title{font-size:1.35rem; font-weight:900; margin:0;}
+  .dday{
+    display:inline-block; border-radius:999px; padding:8px 18px; font-weight:900; font-size:1.05rem;
+    background:#edf0f7; color:var(--muted);
+  }
+  .dday.soon{background:var(--brand-soft); color:var(--brand-dark);}
+  .dday.today{background:#fff3bf; color:#8a5a00;}
+  .dday.past{background:#edf0f7; color:var(--muted);}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+  .form-grid .full{grid-column:1 / -1;}
+  label.f-label{display:block; font-weight:800; font-size:.93rem; margin-bottom:5px; color:#4a3b2d;}
+  .input, select.input, textarea.input{
+    width:100%; min-height:54px; border:2px solid var(--line); border-radius:14px; padding:11px 14px;
+    font-family:inherit; font-size:1.05rem; background:#fff; color:var(--ink); outline:none;
+    -webkit-user-select:text; user-select:text; touch-action:manipulation;
+  }
+  /* 모바일(안드로이드 웹뷰·크롬)에서 입력칸 선택·입력이 막히지 않도록 명시 */
+  .input, textarea, select, input{
+    -webkit-user-select:text; user-select:text; touch-action:manipulation;
+  }
+  textarea.input{min-height:80px; resize:vertical; line-height:1.5;}
+  .input:focus{border-color:var(--brand); box-shadow:0 0 0 4px rgba(179,84,30,.12);}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:16px;
+    padding:14px 20px; min-height:56px; font-size:1.05rem; font-weight:900; font-family:inherit;
+    cursor:pointer; transition:transform .08s, box-shadow .15s, background .15s; user-select:none;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:linear-gradient(180deg,#c8652a,#b3541e); color:#fff; box-shadow:0 4px 0 #7a3410;}
+  .btn-primary:active{box-shadow:0 1px 0 #7a3410; transform:translateY(3px) scale(.99);}
+  .btn-soft{background:var(--brand-soft); color:var(--brand-dark);}
+  .btn-ghost{background:#fff; color:var(--brand); border:2px solid var(--brand);}
+  .btn-block{width:100%; margin-top:14px;}
+  /* 장소 내비·검색 버튼 */
+  .place-tools{margin-top:10px;}
+  .nav-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  .nav-btn, .search-btn{
+    display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none;
+    border-radius:14px; min-height:54px; font-weight:900; font-size:.98rem; padding:8px 6px;
+    border:2px solid var(--line); background:#fff; color:var(--ink); text-align:center; cursor:pointer;
+    transition:transform .08s; line-height:1.25;
+  }
+  .nav-btn:active, .search-btn:active{transform:scale(.96);}
+  .nav-btn.tmap{background:#e8f1ff; border-color:#bcd4ff; color:#1a4ea8;}
+  .nav-btn.kakao{background:#fff3c4; border-color:#f2d675; color:#6b4c00;}
+  .nav-btn.google{background:#eef4ff; border-color:#c8d8f8; color:#1f4a9c;}
+  .nav-btn.naver{background:#e3f9e5; border-color:#a7e1b0; color:#0f6b2b;}
+  .search-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
+  .search-btn.naver{background:#e3f9e5; border-color:#a7e1b0; color:#0f6b2b;}
+  .search-btn.google{background:#f1f3f4; border-color:#d6dadc; color:#3c4043;}
+  .nav-btn.off, .search-btn.off{opacity:.45;}
+  /* 모임 파일 저장/불러오기 */
+  .file-bar{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+  .file-bar .btn{min-height:54px; padding:10px 12px; font-size:1rem;}
+  .file-hint{color:var(--muted); font-size:.85rem; margin:8px 0 0; word-break:break-all;}
+  .file-hint b{color:var(--brand-dark);}
+  /* 텍스트로 백업·복원 */
+  .backup-box{margin-top:12px; border:2px dashed var(--line); border-radius:14px; padding:10px 14px; background:#fffaf4;}
+  .backup-box summary{cursor:pointer; font-weight:900; color:var(--brand-dark); min-height:40px; display:flex; align-items:center;}
+  .backup-box textarea{margin-top:8px; min-height:110px;}
+  .backup-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
+  .backup-actions .btn{min-height:50px; padding:10px 12px; font-size:.95rem;}
+  /* 고급 기능 접이식 */
+  .adv-box{margin-top:16px; border:2px dashed var(--line); border-radius:14px; padding:8px 14px; background:#faf6f0;}
+  .adv-box summary{cursor:pointer; font-weight:900; color:var(--muted); min-height:44px; display:flex; align-items:center; font-size:.95rem;}
+  .adv-box .export-grid{margin-top:6px;}
+  /* 작고 조용한 보조 버튼 (예시·비우기·삭제) */
+  .quiet-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:12px; border-top:1px dashed var(--line);}
+  .btn-quiet{
+    border:1px solid var(--line); background:#faf6f0; color:var(--muted); border-radius:12px;
+    padding:8px 12px; min-height:40px; font-family:inherit; font-weight:800; font-size:.86rem;
+    cursor:pointer; transition:transform .08s, background .15s, border-color .15s, color .15s;
+    -webkit-user-select:none; user-select:none;
+  }
+  .btn-quiet:active{transform:scale(.96);}
+  .btn-quiet.armed{background:var(--bad); border-color:var(--bad); color:#fff;}
+  .btn-quiet.quiet-del{color:var(--bad); border-color:#efc9c2;}
+  /* 연락처 파일 불러오기 */
+  .contact-bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px;}
+  .contact-bar .btn{min-height:50px; padding:10px 16px; font-size:.98rem;}
+  .contact-status{color:var(--muted); font-size:.88rem; font-weight:700;}
+  /* 엑셀·카톡용 복사 안내 */
+  .export-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+  .export-grid .full{grid-column:1 / -1;}
+  .copy-guide{
+    margin-top:12px; padding:12px 14px; border-radius:14px; background:#fff3bf; border:2px solid #f0d264;
+    color:#5c4400; font-size:.92rem; font-weight:800; line-height:1.5; display:none;
+  }
+  .copy-guide.show{display:block;}
+  /* 엑셀·저장 큰 버튼 2개 */
+  .big-actions{display:flex; flex-direction:column; gap:12px; margin-top:12px;}
+  .btn-big{width:100%; min-height:80px; font-size:1.22rem; border-radius:20px; padding:16px 18px; line-height:1.3;}
+  .btn-kakao{background:#fee500; color:#3b1e1e; box-shadow:0 4px 0 #c9b200;}
+  .btn-kakao:active{box-shadow:0 1px 0 #c9b200; transform:translateY(3px) scale(.99);}
+  .btn-print{background:#e7f0ff; color:#1a4ea8; border:2px solid #bcd0f7; box-shadow:0 4px 0 #9bb8ee;}
+  .btn-print:active{box-shadow:0 1px 0 #9bb8ee; transform:translateY(3px) scale(.99);}
+  /* 📄 인쇄·PDF 저장 전용 정산표 (화면에서는 숨김) */
+  #print-sheet{display:none;}
+  /* 회원 */
+  .m-counts{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0 4px;}
+  .m-count{border-radius:14px; padding:10px 6px; text-align:center; font-weight:800;}
+  .m-count b{display:block; font-size:1.5rem; line-height:1.2;}
+  .m-count.att{background:var(--ok-soft); color:var(--ok);}
+  .m-count.abs{background:var(--bad-soft); color:var(--bad);}
+  .m-count.un{background:#edf0f7; color:var(--muted);}
+  .member-list{display:flex; flex-direction:column; gap:10px; margin-top:12px;}
+  .member{
+    display:flex; flex-direction:column; gap:8px; border:2px solid var(--line); border-radius:18px;
+    padding:12px 14px; background:#fffdf9;
+  }
+  .m-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .m-name{font-weight:900; font-size:1.25rem; word-break:break-all; line-height:1.25;}
+  .m-mini{display:flex; gap:6px; flex:0 0 auto;}
+  .m-phone-num{font-weight:800; color:var(--muted); font-size:.95rem; margin-top:-4px;}
+  .m-big-row{display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:stretch;}
+  .m-phone{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:900; font-size:1.08rem;
+    color:var(--blue); text-decoration:none; background:var(--blue-soft); border:2px solid #bcd0f7; border-radius:14px;
+    padding:6px 12px; min-height:58px; word-break:keep-all;
+  }
+  .m-phone:active{transform:scale(.96);}
+  .m-phone.none{color:var(--muted); background:#f3efe9; border-color:var(--line); font-weight:700; font-size:.95rem;}
+  .m-toggle{
+    min-height:58px; border-radius:14px; border:2px solid var(--line);
+    background:#fff; color:var(--muted); font-family:inherit; font-size:1.05rem; font-weight:900; cursor:pointer;
+    transition:transform .08s, background .15s, border-color .15s;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .m-toggle:active{transform:scale(.95);}
+  .m-toggle.att{background:var(--ok); border-color:var(--ok); color:#fff; box-shadow:0 3px 0 #0c5a2b;}
+  .m-toggle.abs{background:var(--bad); border-color:var(--bad); color:#fff; box-shadow:0 3px 0 #8a2820;}
+  .m-edit{
+    min-height:40px; border-radius:10px; border:1px solid var(--line);
+    background:#fff; color:var(--brand-dark); font-family:inherit; font-weight:800; cursor:pointer;
+    font-size:.85rem; padding:4px 10px;
+  }
+  .m-edit:active{transform:scale(.95);}
+  .m-del{
+    min-height:40px; border-radius:10px; border:1px solid #efc9c2;
+    background:#fff; color:var(--bad); font-family:inherit; font-weight:800; cursor:pointer;
+    font-size:.85rem; padding:4px 10px; transition:transform .08s, background .15s;
+  }
+  .m-del:active{transform:scale(.95);}
+  .m-del.armed{background:var(--bad); color:#fff; border-color:var(--bad);}
+  .member.editing{gap:8px;}
+  .member.editing .edit-actions{display:flex; gap:8px;}
+  .member.editing .edit-actions .btn{flex:1;}
+  /* 📇 폰 주소록에서 고르기 (Chrome Contact Picker) */
+  .picker-bar{display:flex; flex-direction:column; gap:4px; margin-top:12px;}
+  .picker-bar .btn{width:100%;}
+  .picker-bar .note{margin:0; text-align:center;}
+  .add-row{display:grid; grid-template-columns:1fr 1fr auto; gap:10px; margin-top:14px;}
+  .add-row .btn{white-space:nowrap;}
+  .bulk-box{margin-top:14px; border:2px dashed var(--line); border-radius:14px; padding:10px 14px; background:#fffaf4;}
+  .bulk-box summary{cursor:pointer; font-weight:900; color:var(--brand-dark); min-height:44px; display:flex; align-items:center;}
+  .bulk-box textarea{margin-top:8px; min-height:110px;}
+  /* 회비 */
+  .opening-box{background:#f2f7ff; border:2px solid #c9ddff; border-radius:16px; padding:14px; margin-top:14px;}
+  .money-input-row{display:flex; align-items:center; gap:8px;}
+  .money-input-row .input{flex:1;}
+  .won-unit{font-weight:900;}
+  .money-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px;}
+  .money-box{border-radius:16px; padding:10px 8px; text-align:center; background:#f6f1e9;}
+  .money-box span{font-size:.85rem; font-weight:800; color:var(--muted); display:block;}
+  .money-sub{display:block; font-size:.72rem; font-weight:700; color:var(--muted); margin-top:-2px;}
+  .money-box b{font-size:1.2rem; line-height:1.3; display:block; word-break:keep-all;}
+  .money-box.open b{color:var(--blue);}
+  .money-box.in b{color:var(--ok);} .money-box.out b{color:var(--bad);}
+  .bal-hero{
+    margin-top:6px; text-align:center; background:linear-gradient(180deg,#fff7e8,#fdeede);
+    border:2px solid #f3cfa8; border-radius:18px; padding:14px 10px 12px;
+  }
+  .bal-hero .bal-label{display:block; font-size:1rem; font-weight:900; color:var(--brand-dark);}
+  .bal-hero b{display:block; font-size:2.5rem; line-height:1.15; color:var(--brand-dark); word-break:keep-all; letter-spacing:-1px;}
+  .bal-hero.neg{background:var(--bad-soft); border-color:#f0b5ad;}
+  .bal-hero.neg b{color:var(--bad);}
+  .formula-line{margin-top:10px; text-align:center; font-weight:900; background:#f6f1e9; border-radius:12px; padding:10px 12px; font-size:.95rem; word-break:keep-all;}
+  .ledger-form{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:12px; background:#fbf7f1; border-radius:16px; padding:14px;}
+  .ledger-form .full{grid-column:1 / -1;}
+  .type-toggle{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .type-btn{
+    min-height:58px; border-radius:14px; border:2px solid var(--line); background:#fff; font-family:inherit;
+    font-size:1.05rem; font-weight:900; cursor:pointer; color:var(--muted); transition:transform .08s, background .15s;
+  }
+  .type-btn:active{transform:scale(.96);}
+  .type-btn.on[data-type="in"]{background:var(--ok); border-color:var(--ok); color:#fff;}
+  .type-btn.on[data-type="out"]{background:var(--bad); border-color:var(--bad); color:#fff;}
+  .ledger-title{margin-top:18px;}
+  .ledger-list{display:flex; flex-direction:column; gap:10px; margin-top:12px;}
+  .ledger-item{
+    display:flex; align-items:center; gap:12px; border:2px solid var(--line); border-radius:16px;
+    padding:12px 14px; background:#fffdf9; border-left-width:8px;
+  }
+  .ledger-item.in{border-left-color:var(--ok);}
+  .ledger-item.out{border-left-color:var(--bad);}
+  .li-main{flex:1; min-width:0;}
+  .li-title{font-weight:900; font-size:1.05rem; word-break:break-all;}
+  .li-sub{font-size:.85rem; color:var(--muted); margin-top:2px; word-break:break-all;}
+  .li-amount{font-weight:900; font-size:1.1rem; white-space:nowrap;}
+  .ledger-item.in .li-amount{color:var(--ok);}
+  .ledger-item.out .li-amount{color:var(--bad);}
+  /* 납부 현황 */
+  .sub-h{font-size:1.12rem; margin:0 0 10px;}
+  .dues-form{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .dues-summary{margin-top:12px; font-weight:900; background:#f2f7ff; border-radius:12px; padding:10px 12px; font-size:.95rem; word-break:keep-all;}
+  .dues-list{display:flex; flex-direction:column; gap:4px; margin-top:6px;}
+  .due-group{margin-top:12px;}
+  .due-group-title{display:flex; align-items:center; gap:8px; font-size:1.05rem; font-weight:900; margin:0 0 8px;}
+  .due-group-title.unpaid{color:var(--bad);}
+  .due-group-title.paid{color:var(--ok);}
+  .due-group-title .cnt{font-size:.85rem; background:#f1ece4; border-radius:999px; padding:2px 10px; color:var(--ink);}
+  .due-group-list{display:flex; flex-direction:column; gap:8px;}
+  .due-row{display:flex; align-items:center; gap:10px; border:2px solid var(--line); border-radius:14px; padding:8px 12px; background:#fffdf9; flex-wrap:wrap;}
+  .due-name{font-weight:900; flex:0 0 76px; word-break:break-all;}
+  .due-status{flex:1 1 auto; font-weight:800; font-size:.95rem;}
+  .due-row.paid .due-status{color:var(--ok);}
+  .due-row.unpaid .due-status{color:var(--bad);}
+  .due-row.partial .due-status{color:#8a5a00;}
+  .due-btn{
+    min-height:50px; border-radius:12px; border:2px solid var(--brand); background:var(--brand-soft);
+    color:var(--brand-dark); font-family:inherit; font-weight:900; padding:8px 14px; cursor:pointer; font-size:1rem;
+  }
+  .due-btn:active{transform:scale(.96);}
+  .due-all-good{margin:2px 0 4px; padding:10px 12px; border-radius:12px; background:var(--ok-soft); color:var(--ok); font-weight:900; text-align:center;}
+  .empty-box{text-align:center; color:var(--muted); font-weight:700; padding:22px 10px; background:#faf6f0; border-radius:14px; margin-top:12px;}
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%, 24px); background:#2a2016; color:#fff;
+    font-weight:800; padding:13px 22px; border-radius:999px; opacity:0; pointer-events:none; z-index:60;
+    transition:opacity .2s, transform .25s; font-size:.98rem; max-width:92vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%, 0);}
+  footer.site-footer{margin-top:auto; background:#3a2a1c; color:#f7ecdf; padding:16px 14px 20px;}
+  .footer-inner{max-width:860px; margin:0 auto; display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center;}
+  .footer-call{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    background:#ffcf3f; color:#2a2016; text-decoration:none; font-weight:900;
+    padding:13px 22px; border-radius:16px; font-size:1.1rem; min-height:52px; width:100%; max-width:420px;
+    box-shadow:0 4px 0 #b98f00; transition:transform .08s;
+  }
+  .footer-call:active{transform:translateY(2px); box-shadow:0 2px 0 #b98f00;}
+  .footer-call .num{font-size:1.18rem; letter-spacing:.5px;}
+  .footer-link{color:#f3d9ba; font-size:.92rem; text-decoration:underline; text-underline-offset:3px;}
+  @media (max-width:700px){
+    .money-box b{font-size:1.05rem;}
+  }
+  @media (max-width:560px){
+    html{font-size:17px;}
+    .wrap{padding:12px 12px 22px;}
+    .card{padding:16px 14px; border-radius:18px;}
+    .tab-btn{min-height:70px; font-size:.95rem; padding:8px 4px; border-radius:16px;}
+    .bal-hero b{font-size:2.2rem;}
+    .form-grid, .ledger-form, .dues-form{grid-template-columns:1fr;}
+    .money-box{padding:8px 4px;}
+    .money-box b{font-size:.98rem;}
+    .nav-grid{grid-template-columns:repeat(2,1fr);}
+    .add-row{grid-template-columns:1fr 1fr;}
+    .add-row .btn{grid-column:1 / -1;}
+    .export-grid{grid-template-columns:1fr;}
+    .file-bar{grid-template-columns:1fr;}
+    .backup-actions{grid-template-columns:1fr;}
+    .inline-add{flex-wrap:wrap;}
+    .inline-add .input{flex:1 1 100%;}
+    .inline-add .btn{flex:1 1 100%;}
+    .due-name{flex:0 0 auto;}
+    .btn-big{font-size:1.12rem; min-height:74px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important;} }
+  /* ===== 📄 인쇄·PDF 저장: 앱 화면은 숨기고 #print-sheet만 깔끔한 A4 표로 ===== */
+  @media print{
+    @page{size:A4 portrait; margin:12mm 10mm;}
+    html, body{background:#fff !important; min-height:0 !important; display:block !important; color:#000;}
+    body > .wrap, body > footer.site-footer, body > #toast{display:none !important;}
+    #print-sheet{
+      display:block !important; color:#000; font-size:11px; line-height:1.45;
+      font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    #print-sheet h1.p-title{font-size:21px; font-weight:900; text-align:center; margin:0 0 4px; letter-spacing:-.5px;}
+    #print-sheet p.p-sub{text-align:center; color:#555; font-size:11px; margin:0 0 12px;}
+    #print-sheet h2{font-size:14px; margin:14px 0 6px; padding:0 0 3px; border-bottom:2px solid #333; page-break-after:avoid; break-after:avoid;}
+    #print-sheet table{width:100%; border-collapse:collapse; margin:0 0 6px; font-size:11.5px;}
+    #print-sheet th, #print-sheet td{border:1px solid #888; padding:4px 6px; text-align:left; vertical-align:top; word-break:break-all;}
+    #print-sheet th{background:#f1e6d8; font-weight:800;}
+    #print-sheet tr{page-break-inside:avoid; break-inside:avoid;}
+    #print-sheet .num{text-align:right; white-space:nowrap;}
+    #print-sheet .ctr{text-align:center;}
+    #print-sheet .p-info th{width:88px; background:#f7f3ee;}
+    #print-sheet tr.total td, #print-sheet tr.total th, #print-sheet td.total{font-weight:900; background:#fff0c2;}
+    #print-sheet .in{color:#15803d; font-weight:800;}
+    #print-sheet .out{color:#c0392b; font-weight:800;}
+    #print-sheet p.p-formula{margin:0 0 6px; font-size:11px; font-weight:700; text-align:center; background:#f6f1e9; padding:4px 6px; border-radius:4px;}
+    #print-sheet p.p-foot{margin-top:12px; font-size:10px; color:#666; text-align:center;}
+    #print-sheet .p-empty{text-align:center; color:#666; padding:8px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app-head">
+    <h1>👥 모임 회비판</h1>
+    <p>1번 모임·회원 → 2번 회비 장부 → 3번 엑셀·저장 순서로 누르면 돼요</p>
+  </header>
+
+  <!-- 모임 고르기 -->
+  <section class="card">
+    <h2>모임 고르기</h2>
+    <div id="group-chips" class="chips"></div>
+    <div id="group-add-row" class="inline-add" style="display:none">
+      <input class="input" id="new-group-name" type="text" placeholder="새 모임 이름 (예: 동창회, 부인회)" autocomplete="off">
+      <button type="button" class="btn btn-primary" id="btn-group-add-ok">만들기</button>
+      <button type="button" class="btn btn-ghost" id="btn-group-add-cancel">취소</button>
+    </div>
+  </section>
+
+  <!-- 큰 탭 3개 -->
+  <nav class="main-tabs" role="tablist" aria-label="주요 메뉴">
+    <button type="button" class="tab-btn on" id="tab-btn-1" role="tab" aria-controls="panel-1" aria-selected="true">1. 모임 · 회원</button>
+    <button type="button" class="tab-btn" id="tab-btn-2" role="tab" aria-controls="panel-2" aria-selected="false">2. 회비 장부</button>
+    <button type="button" class="tab-btn" id="tab-btn-3" role="tab" aria-controls="panel-3" aria-selected="false">3. 엑셀 · 저장</button>
+  </nav>
+
+  <!-- ===== 1번 탭: 모임 · 회원 ===== -->
+  <div id="panel-1" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-1">
+
+    <!-- 다음 모임 -->
+    <section class="card">
+      <div class="group-head">
+        <h2 class="group-title" id="meeting-title">다음 모임</h2>
+        <span id="dday-badge" class="dday">날짜 미정</span>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="f-label" for="m-date">모임 날짜</label>
+          <input class="input" id="m-date" type="date">
+        </div>
+        <div>
+          <label class="f-label" for="m-time">모임 시간</label>
+          <input class="input" id="m-time" type="time">
+        </div>
+        <div class="full">
+          <label class="f-label" for="m-place">장소</label>
+          <input class="input" id="m-place" type="text" placeholder="예: 가양동 ○○식당" autocomplete="off">
+          <div class="place-tools">
+            <div class="nav-grid">
+              <a class="nav-btn tmap" id="nav-tmap" href="#">🚗 티맵</a>
+              <a class="nav-btn kakao" id="nav-kakao" href="#">🟡 카카오내비</a>
+              <a class="nav-btn google" id="nav-google" href="#">🌐 구글맵</a>
+              <a class="nav-btn naver" id="nav-naver" href="#">🟢 네이버 지도</a>
+            </div>
+            <div class="search-grid">
+              <a class="search-btn naver" id="search-naver" href="#">🔍 네이버 검색</a>
+              <a class="search-btn google" id="search-google" href="#">🔎 구글 검색</a>
+            </div>
+            <p class="note">장소를 적으면 위 버튼으로 길찾기와 검색이 바로 열려요.</p>
+          </div>
+        </div>
+        <div class="full">
+          <label class="f-label" for="m-menu">메뉴</label>
+          <input class="input" id="m-menu" type="text" placeholder="예: 삼겹살, 된장찌개" autocomplete="off">
+        </div>
+        <div class="full">
+          <label class="f-label" for="m-memo">메모</label>
+          <textarea class="input" id="m-memo" placeholder="예: 늦게 오면 미리 연락 주세요"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 회원 -->
+    <section class="card">
+      <h2>회원 명단</h2>
+      <div class="m-counts">
+        <div class="m-count att"><b id="cnt-att">0</b>참석</div>
+        <div class="m-count abs"><b id="cnt-abs">0</b>불참</div>
+        <div class="m-count un"><b id="cnt-un">0</b>미정</div>
+      </div>
+      <div class="picker-bar">
+        <button type="button" class="btn btn-soft" id="btn-pick-contacts">📇 폰 주소록에서 고르기</button>
+        <p class="note" id="contact-picker-note">📱 안드로이드 Chrome에서 열면 주소록에서 고른 사람을 회원으로 바로 넣어요.</p>
+      </div>
+      <div class="add-row">
+        <input class="input" id="new-member" type="text" placeholder="이름" autocomplete="off" list="name-suggestions">
+        <input class="input" id="new-phone" type="tel" inputmode="tel" placeholder="전화번호 (예: 010-1234-5678)" autocomplete="off">
+        <button type="button" class="btn btn-primary" id="btn-add-member">➕ 추가</button>
+      </div>
+      <datalist id="name-suggestions"></datalist>
+      <div id="member-list" class="member-list"></div>
+      <details class="bulk-box" id="more-members-box">
+        <summary>＋ 여러 명·연락처에서 가져오기</summary>
+        <div class="contact-bar">
+          <button type="button" class="btn btn-soft" id="btn-import-vcf">📇 연락처 파일에서 불러오기</button>
+          <span class="contact-status" id="contact-status">이름만 치면 저장된 회원의 전화번호를 자동으로 채워요</span>
+          <input type="file" id="vcf-file-input" accept="*/*" style="display:none">
+        </div>
+        <p class="note">한 줄에 한 명씩 "이름, 전화번호"로 적어 한꺼번에 넣을 수도 있어요.</p>
+        <textarea class="input" id="bulk-text" rows="4" placeholder="홍길동, 010-1234-5678&#10;김영자, 010-2345-6789"></textarea>
+        <button type="button" class="btn btn-soft btn-block" id="btn-bulk-add">📋 적은 사람 모두 추가</button>
+      </details>
+    </section>
+  </div>
+
+  <!-- ===== 2번 탭: 회비 장부 ===== -->
+  <div id="panel-2" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-2">
+
+    <!-- 돈 요약 -->
+    <section class="card">
+      <h2>💰 회비 장부</h2>
+      <div class="bal-hero" id="bal-box">
+        <span class="bal-label">현재 남은 돈</span>
+        <b id="sum-bal">0원</b>
+      </div>
+      <div class="money-grid three">
+        <div class="money-box open"><span>이월금</span><small class="money-sub">원래 있던 돈</small><b id="sum-open">0원</b></div>
+        <div class="money-box in"><span>들어온 돈</span><small class="money-sub">회비 등</small><b id="sum-in">0원</b></div>
+        <div class="money-box out"><span>나간 돈</span><small class="money-sub">식대 등</small><b id="sum-out">0원</b></div>
+      </div>
+      <div class="formula-line" id="formula-line">이월금 0원 + 들어온 돈 0원 − 나간 돈 0원 = 0원</div>
+      <div class="opening-box">
+        <label class="f-label" for="opening-balance">💰 이월금 (원래 있던 돈)</label>
+        <div class="money-input-row">
+          <input class="input" id="opening-balance" type="number" inputmode="numeric" step="1000" placeholder="예: 200000">
+          <span class="won-unit">원</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 이번 달 회비 낸 사람 / 안 낸 사람 -->
+    <section class="card">
+      <h2>✅ 이번 달 회비</h2>
+      <div class="dues-form">
+        <div>
+          <label class="f-label" for="due-amount">한 사람당 회비 (원)</label>
+          <input class="input" id="due-amount" type="number" inputmode="numeric" min="0" step="1000" placeholder="예: 30000">
+        </div>
+        <div>
+          <label class="f-label" for="due-month">확인하는 달</label>
+          <input class="input" id="due-month" type="month">
+        </div>
+      </div>
+      <div class="dues-summary" id="dues-summary"></div>
+      <div class="dues-list" id="dues-list"></div>
+    </section>
+
+    <!-- 돈 들어옴 / 나감 -->
+    <section class="card">
+      <h2>✏️ 돈 들어온 것 · 나간 것 적기</h2>
+      <div class="ledger-form">
+        <div class="full">
+          <div class="type-toggle" id="type-toggle">
+            <button type="button" class="type-btn on" id="type-in" data-type="in">💰 들어온 돈</button>
+            <button type="button" class="type-btn" id="type-out" data-type="out">💸 나간 돈</button>
+          </div>
+        </div>
+        <div>
+          <label class="f-label" for="l-date">날짜</label>
+          <input class="input" id="l-date" type="date">
+        </div>
+        <div>
+          <label class="f-label" for="l-amount">금액 (원)</label>
+          <input class="input" id="l-amount" type="number" inputmode="numeric" min="1" step="100" placeholder="예: 50000">
+        </div>
+        <div class="full">
+          <label class="f-label" for="l-title">내용</label>
+          <input class="input" id="l-title" type="text" placeholder="예: 12월 회비, 모임 식대" autocomplete="off">
+        </div>
+        <div class="full">
+          <label class="f-label" for="l-member">낸 사람 (들어온 돈일 때 고르면 회비 낸 것으로 표시)</label>
+          <select class="input" id="l-member"></select>
+        </div>
+        <div class="full">
+          <label class="f-label" for="l-memo">메모 (선택)</label>
+          <input class="input" id="l-memo" type="text" placeholder="예: 5명분, 영수증 있음" autocomplete="off">
+        </div>
+        <div class="full">
+          <button type="button" class="btn btn-primary btn-block" id="btn-add-ledger" style="margin-top:0">➕ 장부에 적기</button>
+        </div>
+      </div>
+      <h3 class="sub-h ledger-title">📒 최근 내역</h3>
+      <div id="ledger-list" class="ledger-list"></div>
+    </section>
+  </div>
+
+  <!-- ===== 3번 탭: 엑셀 · 저장 ===== -->
+  <div id="panel-3" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-3">
+    <section class="card">
+      <h2>📊 엑셀 · 저장</h2>
+      <div class="big-actions">
+        <button type="button" class="btn btn-primary btn-big" id="btn-export-xls">📊 엑셀 파일로 받기</button>
+        <button type="button" class="btn btn-print btn-big" id="btn-print-pdf">📄 PDF로 저장 · 인쇄</button>
+        <button type="button" class="btn btn-kakao btn-big" id="btn-copy-kakao">💬 카톡에 올릴 내용 복사</button>
+      </div>
+      <p class="note">📊 엑셀(.xlsx) 파일은 폰의 엑셀·한컴오피스·구글 시트에서 바로 열려요. 📄 PDF는 인쇄 화면에서 대상을 'PDF로 저장'으로 골라 주세요.</p>
+      <div class="copy-guide" id="download-fallback-box">
+        ⚠️ 지금 화면에서는 파일 저장이 막혔어요. 위에 있는 <b>💬 카톡에 올릴 내용 복사</b>를 눌러 붙여넣거나, 오른쪽 위 <b>⋮ → Chrome으로 열기</b> 후 다시 눌러 주세요.
+      </div>
+
+      <div class="file-bar">
+        <button type="button" class="btn btn-ghost" id="btn-save-file">💾 모임 파일 저장하기</button>
+        <button type="button" class="btn btn-ghost" id="btn-load-file">📂 저장한 파일 열기</button>
+      </div>
+      <input type="file" id="group-file-input" accept="*/*" style="display:none">
+      <p class="note">다른 총무에게 넘기거나 폰에 보관할 때 쓰세요.</p>
+
+      <details class="adv-box" id="advanced-box">
+        <summary>고급 기능</summary>
+        <p class="file-hint" id="save-file-hint">파일 이름: <b>내_모임_모임데이터.json</b></p>
+        <div class="export-grid">
+          <button type="button" class="btn btn-soft" id="btn-export-csv">📄 CSV 파일로 받기</button>
+          <button type="button" class="btn btn-soft" id="btn-copy-tsv">📋 표 형식으로 복사 (엑셀용)</button>
+        </div>
+        <details class="backup-box" id="text-backup-box">
+          <summary>📋 텍스트로 백업·복원</summary>
+          <p class="note">파일 저장이 막히면 <b>📋 이 모임 백업 글 복사</b>로 글을 복사해 보관하고, 다시 불러올 때는 그 글을 아래 칸에 붙여넣은 뒤 <b>📂 텍스트로 불러오기</b>를 누르세요.</p>
+          <textarea class="input" id="group-backup-text" rows="5" placeholder="여기에 백업 글을 붙여넣고 [📂 텍스트로 불러오기]를 누르세요" aria-label="모임 백업 글"></textarea>
+          <div class="backup-actions">
+            <button type="button" class="btn btn-soft" id="btn-backup-copy">📋 이 모임 백업 글 복사</button>
+            <button type="button" class="btn btn-ghost" id="btn-backup-load">📂 텍스트로 불러오기</button>
+          </div>
+        </details>
+      </details>
+
+      <div class="quiet-actions">
+        <button type="button" class="btn-quiet" id="btn-fill-example">✨ 예시 넣어보기</button>
+        <button type="button" class="btn-quiet" id="btn-clear-group">🧹 이 모임 비우기</button>
+        <button type="button" class="btn-quiet quiet-del" id="btn-del-group">🗑️ 이 모임 삭제</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 📄 인쇄·PDF 저장 전용 정산표: 평소 화면에는 숨고 @media print에서만 보임 -->
+<div id="print-sheet" aria-hidden="true"></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="footer-call" href="tel:042-673-5666">
+      <span>📞</span>
+      <span>국민컴퓨터학원 <span class="num">042-673-5666</span></span>
+    </a>
+    <a class="footer-link" href="https://kukminc-create.github.io/Kukminc/">국민컴퓨터학원 홈페이지 바로가기 →</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "km-gatherings-v1";
+  var DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function toDateStr(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function todayStr(){ return toDateStr(new Date()); }
+  function parseDateStr(s){
+    var p = String(s).split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function addDays(n){
+    var d = new Date(); d.setDate(d.getDate() + n);
+    return toDateStr(d);
+  }
+  function fmtNumber(n){
+    var v = Math.round(Number(n) || 0);
+    var neg = v < 0;
+    var s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + s;
+  }
+  function won(n){
+    var v = Number(n) || 0;
+    return (v < 0 ? "-" : "") + fmtNumber(Math.abs(v)) + "원";
+  }
+  function wonSigned(n){
+    n = Number(n) || 0;
+    return (n < 0 ? "-" : "") + won(Math.abs(n));
+  }
+
+  /* ===== 전화번호 도우미 ===== */
+  function formatPhone(phone){
+    var raw = String(phone == null ? "" : phone).trim();
+    var d = raw.replace(/[^0-9]/g, "");
+    if(!d) return raw;
+    if(d.length === 11 && d.slice(0, 2) === "01") return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+    if(d.length === 10 && d.slice(0, 2) === "01") return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    if(d.slice(0, 2) === "02"){
+      if(d.length === 10) return "02-" + d.slice(2, 6) + "-" + d.slice(6);
+      if(d.length === 9) return "02-" + d.slice(2, 5) + "-" + d.slice(5);
+    }
+    if(d.length === 10 && d.charAt(0) === "0") return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    if(d.length === 11 && d.charAt(0) === "0") return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+    return raw;
+  }
+  function telHref(phone){
+    var d = String(phone == null ? "" : phone).replace(/[^0-9+]/g, "");
+    return d ? "tel:" + d : "";
+  }
+
+  /* ===== 데이터 ===== */
+  function emptyGroup(name, emoji){
+    return {
+      id: uid(),
+      name: name,
+      emoji: emoji || "👥",
+      meeting: { date: "", time: "", place: "", menu: "", memo: "" },
+      openingBalance: 0,
+      dueAmount: 0,
+      members: [],
+      ledger: []
+    };
+  }
+  /* 비어 있는 깔끔한 기본 상태: '내 모임' 1개, 모든 칸 빈칸, 회비 0, 회원 0, 내역 0 */
+  function defaultState(){
+    var g = emptyGroup("내 모임", "👥");
+    return { currentGroupId: g.id, groups: [g] };
+  }
+  /* ✨ 예시 채워보기 버튼을 누를 때만 쓰는 예시 데이터 (구인회·한사모) */
+  function exampleData(){
+    var gm = [
+      { id: uid() + "m1", name: "홍길동", phone: "010-1234-5678", attend: "att" },
+      { id: uid() + "m2", name: "김영자", phone: "010-2345-6789", attend: "att" },
+      { id: uid() + "m3", name: "박성민", phone: "010-3456-7890", attend: "att" },
+      { id: uid() + "m4", name: "이정숙", phone: "010-4567-8901", attend: "abs" },
+      { id: uid() + "m5", name: "최동현", phone: "010-5678-9012", attend: "" }
+    ];
+    var hm = [
+      { id: uid() + "m6", name: "정미숙", phone: "010-6789-0123", attend: "att" },
+      { id: uid() + "m7", name: "오재훈", phone: "010-7890-1234", attend: "att" },
+      { id: uid() + "m8", name: "한소영", phone: "010-8901-2345", attend: "" }
+    ];
+    var g1 = {
+      id: "g_guin", name: "구인회", emoji: "🍶",
+      openingBalance: 200000,
+      dueAmount: 30000,
+      meeting: { date: addDays(6), time: "18:30", place: "가양동 ○○식당", menu: "삼겹살 · 된장찌개", memo: "오후 6시 30분까지 와 주세요. 주차는 식당 뒤편 주차장을 이용해 주세요." },
+      members: gm,
+      ledger: [
+        { id: uid() + "a", date: addDays(-18), type: "in",  title: "12월 회비 - 홍길동", amount: 30000, memo: "", memberId: gm[0].id, memberName: "홍길동" },
+        { id: uid() + "b", date: addDays(-18), type: "in",  title: "12월 회비 - 김영자", amount: 30000, memo: "", memberId: gm[1].id, memberName: "김영자" },
+        { id: uid() + "c", date: addDays(-18), type: "in",  title: "12월 회비 - 박성민", amount: 30000, memo: "", memberId: gm[2].id, memberName: "박성민" },
+        { id: uid() + "d", date: addDays(-18), type: "in",  title: "12월 회비 - 이정숙", amount: 30000, memo: "", memberId: gm[3].id, memberName: "이정숙" },
+        { id: uid() + "e", date: addDays(-17), type: "in",  title: "12월 모임 찬조금", amount: 30000, memo: "회비 외 수입", memberId: "", memberName: "" },
+        { id: uid() + "f", date: addDays(-4),  type: "out", title: "11월 모임 식대", amount: 87000, memo: "영수증 있음", memberId: "", memberName: "" }
+      ]
+    };
+    var g2 = {
+      id: "g_hansa", name: "한사모", emoji: "🌿",
+      openingBalance: 100000,
+      dueAmount: 30000,
+      meeting: { date: addDays(13), time: "11:00", place: "한밭수목원 근처 ○○집", menu: "한정식", memo: "10시 50분까지 수목원 정문에서 모여요." },
+      members: hm,
+      ledger: [
+        { id: uid() + "g", date: addDays(-10), type: "in",  title: "12월 회비 - 정미숙", amount: 30000, memo: "", memberId: hm[0].id, memberName: "정미숙" },
+        { id: uid() + "h", date: addDays(-10), type: "in",  title: "12월 회비 - 오재훈", amount: 30000, memo: "", memberId: hm[1].id, memberName: "오재훈" },
+        { id: uid() + "i", date: addDays(-9),  type: "in",  title: "차량 지원금", amount: 30000, memo: "", memberId: "", memberName: "" },
+        { id: uid() + "j", date: addDays(-2),  type: "out", title: "다과 및 음료", amount: 32000, memo: "", memberId: "", memberName: "" }
+      ]
+    };
+    return { currentGroupId: "g_guin", groups: [g1, g2] };
+  }
+
+  var STORAGE_VERSION = 3;
+  var state = { currentGroupId: "", groups: [], ledgerType: "in", editingMemberId: null };
+  function applyDefaultState(){
+    var d = defaultState();
+    state.currentGroupId = d.currentGroupId;
+    state.groups = d.groups;
+  }
+  /* 예전 버전이 자동으로 저장해 둔 '구인회·한사모' 예시 그대로라면 깨끗한 빈 상태로 바꿔 준다.
+     사용자가 직접 고친 모임이 들어 있으면 건드리지 않는다. */
+  function isLegacyExampleStore(data){
+    if(!data || Number(data.version) >= STORAGE_VERSION) return false;
+    var gs = data.groups;
+    if(!Array.isArray(gs) || gs.length !== 2) return false;
+    return gs[0] && gs[0].id === "g_guin" && gs[0].name === "구인회" &&
+           gs[1] && gs[1].id === "g_hansa" && gs[1].name === "한사모";
+  }
+
+  function normalizeGroup(g){
+    g = g || {};
+    var meeting = g.meeting || {};
+    return {
+      id: g.id || uid(),
+      name: String(g.name || "이름 없는 모임"),
+      emoji: g.emoji || "👥",
+      meeting: {
+        date: String(meeting.date || ""),
+        time: String(meeting.time || ""),
+        place: String(meeting.place || ""),
+        menu: String(meeting.menu || ""),
+        memo: String(meeting.memo || "")
+      },
+      openingBalance: Math.round(Number(g.openingBalance) || 0),
+      dueAmount: Math.max(0, Math.round(Number(g.dueAmount) || 0)),
+      members: Array.isArray(g.members) ? g.members.map(function(m){
+        return {
+          id: m.id || uid(),
+          name: String(m.name || "회원"),
+          phone: String(m.phone || "").trim(),
+          attend: (m.attend === "att" || m.attend === "abs") ? m.attend : ""
+        };
+      }) : [],
+      ledger: Array.isArray(g.ledger) ? g.ledger.map(function(t){
+        return {
+          id: t.id || uid(),
+          date: t.date || todayStr(),
+          type: t.type === "out" ? "out" : "in",
+          title: String(t.title || "내용 없음"),
+          amount: Math.max(0, Math.round(Number(t.amount) || 0)),
+          memo: String(t.memo || ""),
+          memberId: String(t.memberId || ""),
+          memberName: String(t.memberName || "")
+        };
+      }) : []
+    };
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw){
+        applyDefaultState();
+        save();
+        return;
+      }
+      var data = JSON.parse(raw);
+      if(data && Array.isArray(data.groups) && data.groups.length > 0 && !isLegacyExampleStore(data)){
+        state.groups = data.groups.map(normalizeGroup);
+        state.currentGroupId = data.currentGroupId || state.groups[0].id;
+        if(!findGroup(state.currentGroupId)) state.currentGroupId = state.groups[0].id;
+      } else {
+        applyDefaultState();
+        save();
+      }
+    }catch(e){
+      applyDefaultState();
+    }
+  }
+
+  function save(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        app: "kukmin-gatherings",
+        version: STORAGE_VERSION,
+        savedAt: new Date().toISOString(),
+        currentGroupId: state.currentGroupId,
+        groups: state.groups
+      }));
+    }catch(e){
+      showToast("⚠️ 저장하지 못했어요. 저장 공간을 확인해 주세요");
+    }
+  }
+
+  function findGroup(id){
+    for(var i = 0; i < state.groups.length; i++){ if(state.groups[i].id === id) return state.groups[i]; }
+    return null;
+  }
+  function currentGroup(){ return findGroup(state.currentGroupId) || state.groups[0]; }
+
+  var toastTimer = null;
+  function showToast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+
+  /* ===== 큰 탭 3개 전환 (1: 모임·회원 / 2: 회비 장부 / 3: 엑셀·저장) ===== */
+  var activeTab = "1";
+  function applyTabClasses(){
+    ["1", "2", "3"].forEach(function(n){
+      var b = $("tab-btn-" + n);
+      var p = $("panel-" + n);
+      var on = (n === activeTab);
+      if(b){
+        b.classList.toggle("on", on);
+        if(b.setAttribute) b.setAttribute("aria-selected", on ? "true" : "false");
+      }
+      if(p){
+        p.classList.toggle("active", on);
+        if(p.setAttribute) p.setAttribute("aria-hidden", on ? "false" : "true");
+      }
+    });
+  }
+  function switchTab(n){
+    if(n !== "1" && n !== "2" && n !== "3") n = "1";
+    activeTab = n;
+    applyTabClasses();
+    try{ if(window.scrollTo) window.scrollTo(0, 0); }catch(e){}
+  }
+  function getActiveTab(){ return activeTab; }
+
+  /* ===== 연락처(.vcf) 불러오기 · 이름 입력 시 전화번호 자동 채우기 ===== */
+  var CONTACTS_KEY = "km-gathering-contacts-v1";
+  var contactList = [];
+
+  function normName(s){
+    return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase();
+  }
+  function loadContacts(){
+    try{
+      var raw = localStorage.getItem(CONTACTS_KEY);
+      if(!raw){ contactList = []; return; }
+      var arr = JSON.parse(raw);
+      contactList = Array.isArray(arr) ? arr.filter(function(c){ return c && c.name && c.phone; }).map(function(c){
+        return { name: String(c.name), phone: formatPhone(c.phone) };
+      }) : [];
+    }catch(e){ contactList = []; }
+  }
+  function saveContacts(){
+    try{ localStorage.setItem(CONTACTS_KEY, JSON.stringify(contactList)); }catch(e){}
+  }
+  function utf8BytesToString(bytes){
+    var out = "";
+    var i = 0;
+    while(i < bytes.length){
+      var b = bytes[i];
+      if(b < 0x80){ out += String.fromCharCode(b); i++; }
+      else if(b >= 0xC0 && b < 0xE0 && i + 1 < bytes.length){
+        out += String.fromCharCode(((b & 0x1F) << 6) | (bytes[i + 1] & 0x3F)); i += 2;
+      }
+      else if(b >= 0xE0 && b < 0xF0 && i + 2 < bytes.length){
+        out += String.fromCharCode(((b & 0x0F) << 12) | ((bytes[i + 1] & 0x3F) << 6) | (bytes[i + 2] & 0x3F)); i += 3;
+      }
+      else if(b >= 0xF0 && b < 0xF8 && i + 3 < bytes.length){
+        var cp = ((b & 0x07) << 18) | ((bytes[i + 1] & 0x3F) << 12) | ((bytes[i + 2] & 0x3F) << 6) | (bytes[i + 3] & 0x3F);
+        cp -= 0x10000;
+        out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF)); i += 4;
+      }
+      else { out += String.fromCharCode(b); i++; }
+    }
+    return out;
+  }
+  function decodeQuotedPrintable(s){
+    var t = String(s == null ? "" : s).replace(/=\r?\n/g, "");
+    var bytes = [];
+    for(var i = 0; i < t.length; i++){
+      var ch = t.charAt(i);
+      if(ch === "=" && /^[0-9A-Fa-f]{2}$/.test(t.substr(i + 1, 2))){
+        bytes.push(parseInt(t.substr(i + 1, 2), 16));
+        i += 2;
+      } else {
+        bytes.push(t.charCodeAt(i) & 0xFF);
+      }
+    }
+    return utf8BytesToString(bytes);
+  }
+  function parseVcf(text){
+    var raw = String(text == null ? "" : text).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    var rawLines = raw.split("\n");
+    var lines = [];
+    var i, ln, prev;
+    // 1) 표준 접힘(공백/탭으로 시작하는 줄)과 QP 소프트 줄바꿈(=로 끝나는 줄)을 먼저 이어 붙인다
+    for(i = 0; i < rawLines.length; i++){
+      ln = rawLines[i];
+      if(lines.length){
+        prev = lines[lines.length - 1];
+        var isQPPrev = /QUOTED-PRINTABLE/i.test(prev);
+        if(ln.charAt(0) === " " || ln.charAt(0) === "\t"){
+          var c1 = ln.slice(1);
+          if(isQPPrev && /=$/.test(prev)) prev = prev.slice(0, -1);
+          lines[lines.length - 1] = prev + c1;
+          continue;
+        }
+        if(isQPPrev && /=$/.test(prev) && ln.indexOf(":") === -1){
+          lines[lines.length - 1] = prev.slice(0, -1) + ln;
+          continue;
+        }
+      }
+      lines.push(ln);
+    }
+    var contacts = [];
+    var cur = null;
+    function flush(){
+      if(!cur) return;
+      var name = String(cur.fn || "").trim();
+      if(!name && cur.n){
+        var parts = String(cur.n).split(";").map(function(x){ return String(x || "").trim(); });
+        var fam = parts[0] || "";
+        var giv = parts[1] || "";
+        name = (fam + giv).trim();
+      }
+      name = name.replace(/\s+/g, " ").trim();
+      var phone = "";
+      for(var ti = 0; ti < cur.tels.length; ti++){ if(cur.tels[ti].mobile){ phone = cur.tels[ti].phone; break; } }
+      if(!phone && cur.tels.length) phone = cur.tels[0].phone;
+      if(name && phone) contacts.push({ name: name, phone: formatPhone(phone) });
+      cur = null;
+    }
+    for(i = 0; i < lines.length; i++){
+      ln = lines[i];
+      if(!ln) continue;
+      var up = ln.trim().toUpperCase();
+      if(up === "BEGIN:VCARD"){ cur = { fn: "", n: "", tels: [] }; continue; }
+      if(up === "END:VCARD"){ flush(); continue; }
+      if(!cur) continue;
+      var colon = ln.indexOf(":");
+      if(colon < 0) continue;
+      var left = ln.slice(0, colon);
+      var value = ln.slice(colon + 1);
+      var semi = left.indexOf(";");
+      var prop = (semi < 0 ? left : left.slice(0, semi)).trim().toUpperCase();
+      prop = prop.replace(/^[A-Z0-9-]+\./, "");          // item1.TEL 같은 그룹 접두사 제거
+      var params = (semi < 0 ? "" : left.slice(semi + 1)).toUpperCase();
+      var isQP = params.indexOf("QUOTED-PRINTABLE") !== -1;
+      var val = isQP ? decodeQuotedPrintable(value) : value;
+      if(prop === "FN"){
+        cur.fn = val.trim();
+      } else if(prop === "N"){
+        if(!cur.n) cur.n = val;
+      } else if(prop === "TEL"){
+        var p = String(val).replace(/^tel:/i, "").trim();
+        var digits = p.replace(/[^0-9+]/g, "");
+        if(digits){
+          var mobile = /^(\+?82)?0?1/.test(digits) || params.indexOf("CELL") !== -1 || params.indexOf("MOBILE") !== -1;
+          cur.tels.push({ phone: formatPhone(p), mobile: mobile });
+        }
+      }
+    }
+    flush();
+    return contacts;
+  }
+  function importVcfText(text){
+    var parsed = parseVcf(text);
+    var withPhone = parsed.filter(function(c){ return c && c.name && c.phone; });
+    if(!withPhone.length) return 0;
+    var map = {};
+    contactList.forEach(function(c){ var k = normName(c.name); if(k) map[k] = c; });
+    withPhone.forEach(function(c){
+      var key = normName(c.name);
+      if(key) map[key] = { name: c.name, phone: formatPhone(c.phone) };
+    });
+    contactList = Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){
+      return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+    });
+    saveContacts();
+    refreshContactSuggestions();
+    return withPhone.length;
+  }
+  function lookupContactPhone(name){
+    var key = normName(name);
+    if(!key) return "";
+    for(var gi = 0; gi < state.groups.length; gi++){
+      var ms = (state.groups[gi] && state.groups[gi].members) || [];
+      for(var mi = 0; mi < ms.length; mi++){
+        if(ms[mi] && normName(ms[mi].name) === key && ms[mi].phone) return formatPhone(ms[mi].phone);
+      }
+    }
+    for(var ci = 0; ci < contactList.length; ci++){
+      if(normName(contactList[ci].name) === key && contactList[ci].phone) return formatPhone(contactList[ci].phone);
+    }
+    return "";
+  }
+  function collectSuggestions(){
+    var map = {};
+    contactList.forEach(function(c){ var k = normName(c.name); if(k && !map[k]) map[k] = { name: c.name, phone: c.phone }; });
+    state.groups.forEach(function(g){
+      (g.members || []).forEach(function(m){
+        var k = normName(m.name);
+        if(!k) return;
+        if(m.phone) map[k] = { name: m.name, phone: m.phone };   // 등록 회원을 우선
+        else if(!map[k]) map[k] = { name: m.name, phone: "" };
+      });
+    });
+    return Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){
+      return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+    });
+  }
+  function refreshContactSuggestions(){
+    var sug = collectSuggestions();
+    var dl = $("name-suggestions");
+    if(dl){
+      dl.innerHTML = "";
+      sug.forEach(function(c){
+        var opt = document.createElement("option");
+        opt.value = c.name;
+        if(c.phone) opt.label = formatPhone(c.phone);
+        dl.appendChild(opt);
+      });
+    }
+    var st = $("contact-status");
+    if(st){
+      var withPhone = 0;
+      sug.forEach(function(c){ if(c.phone) withPhone++; });
+      st.textContent = contactList.length
+        ? ("불러온 연락처 " + contactList.length + "명 · 자동완성 " + withPhone + "명")
+        : "이름만 치면 저장된 회원에서 전화번호를 자동으로 채워요";
+    }
+  }
+  function attachNameAutofill(nameInput, phoneInput){
+    if(!nameInput || !phoneInput) return;
+    nameInput.setAttribute("list", "name-suggestions");
+    nameInput.setAttribute("autocomplete", "off");
+    var lastAuto = "";
+    function tryFill(){
+      var typed = String(nameInput.value || "").trim();
+      if(!typed) return;
+      var ph = lookupContactPhone(typed);
+      if(!ph) return;
+      var cur = String(phoneInput.value || "").trim();
+      if(!cur || cur === lastAuto){
+        phoneInput.value = ph;
+        lastAuto = ph;
+      }
+    }
+    nameInput.addEventListener("input", tryFill);
+    nameInput.addEventListener("change", tryFill);
+    phoneInput.addEventListener("input", function(){
+      if(String(phoneInput.value || "").trim() !== lastAuto) lastAuto = "";
+    });
+  }
+  function onVcfFileChange(e){
+    var input = $("vcf-file-input");
+    var files = (e && e.target && e.target.files) || (input && input.files);
+    var file = files && files[0];
+    if(!file) return;
+    try{
+      var reader = new FileReader();
+      reader.onload = function(){
+        var text = String(reader.result == null ? "" : reader.result);
+        var n = importVcfText(text);
+        if(n > 0) showToast("📇 연락처 " + n + "명을 불러왔어요 · 이름만 치면 전화번호가 채워져요");
+        else showToast("⚠️ 연락처를 찾지 못했어요. 폰 연락처 앱에서 내보낸 .vcf 파일인지 확인해 주세요");
+      };
+      reader.onerror = function(){ showToast("⚠️ 파일을 읽지 못했어요. 다시 시도해 주세요"); };
+      reader.readAsText(file, "UTF-8");
+    }catch(err){
+      showToast("⚠️ 파일을 읽지 못했어요. 다시 시도해 주세요");
+    }
+    try{ input.value = ""; }catch(err2){}
+  }
+
+  /* ===== 두 번 눌러 삭제 (confirm/alert/prompt 절대 안 씀) ===== */
+  var armedKey = null;
+  var armedTimer = null;
+
+  function clearArmed(){
+    armedKey = null;
+    if(armedTimer){ clearTimeout(armedTimer); armedTimer = null; }
+  }
+  function isArmed(key){ return armedKey === key; }
+  function armOrConfirm(key, onConfirm, rerender){
+    if(armedKey === key){
+      clearArmed();
+      onConfirm();
+      return;
+    }
+    armedKey = key;
+    if(armedTimer) clearTimeout(armedTimer);
+    armedTimer = setTimeout(function(){
+      armedKey = null;
+      armedTimer = null;
+      rerender();
+    }, 4000);
+    rerender();
+  }
+
+  /* ===== 합계 계산 ===== */
+  function computeTotals(g){
+    var sumIn = 0, sumOut = 0;
+    g.ledger.forEach(function(t){
+      if(t.type === "out") sumOut += t.amount;
+      else sumIn += t.amount;
+    });
+    var open = Number(g.openingBalance) || 0;
+    return { open: open, sumIn: sumIn, sumOut: sumOut, bal: open + sumIn - sumOut };
+  }
+
+  function sortedLedger(g){
+    return g.ledger.slice().sort(function(a, b){
+      if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return 0;
+    });
+  }
+
+  /* ===== 납부 현황 계산 ===== */
+  function dueMonthStr(){
+    var el = $("due-month");
+    var v = el ? String(el.value || "") : "";
+    if(/^\d{4}-\d{2}$/.test(v)) return v;
+    return todayStr().slice(0, 7);
+  }
+  function monthLabel(monthStr){
+    if(!monthStr) monthStr = dueMonthStr();
+    return monthStr.slice(0, 4) + "년 " + Number(monthStr.slice(5, 7)) + "월";
+  }
+  function duesForMember(g, m, month, dueAmount){
+    var paid = 0;
+    g.ledger.forEach(function(t){
+      if(t.type === "in" && t.memberId === m.id && String(t.date || "").slice(0, 7) === month) paid += t.amount;
+    });
+    var status;
+    if(dueAmount <= 0) status = paid > 0 ? "some" : "none";
+    else if(paid >= dueAmount) status = "paid";
+    else if(paid > 0) status = "partial";
+    else status = "unpaid";
+    return { paid: paid, status: status };
+  }
+  function computeDues(g){
+    var month = dueMonthStr();
+    var due = Math.max(0, Math.round(Number(g.dueAmount) || 0));
+    var rows = g.members.map(function(m){
+      var d = duesForMember(g, m, month, due);
+      return { id: m.id, name: m.name, phone: m.phone, paid: d.paid, status: d.status };
+    });
+    var paidCount = 0, unpaidCount = 0;
+    rows.forEach(function(r){
+      if(r.status === "paid") paidCount++;
+      else if(r.status === "unpaid" || r.status === "partial") unpaidCount++;
+    });
+    return { month: month, due: due, rows: rows, paidCount: paidCount, unpaidCount: unpaidCount };
+  }
+
+  /* ===== 내비·검색 URL (앱 네이티브 스킴 + 웹 폴백) ===== */
+  var NAV_SCHEME_BUILDERS = {
+    tmap:   function(q){ return "tmap://search?name=" + encodeURIComponent(q); },
+    kakao:  function(q){ return "kakaomap://search?q=" + encodeURIComponent(q); },
+    google: function(q){ return "geo:0,0?q=" + encodeURIComponent(q); },
+    naver:  function(q){ return "nmap://search?query=" + encodeURIComponent(q) + "&appname=gathering"; }
+  };
+  var NAV_WEB_BUILDERS = {
+    tmap:   null,
+    kakao:  function(q){ return "https://map.kakao.com/link/search/" + encodeURIComponent(q); },
+    google: function(q){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); },
+    naver:  function(q){ return "https://map.naver.com/v5/search/" + encodeURIComponent(q); }
+  };
+  var NAV_FALLBACK_MS = 1200;
+  var navPendingFallback = null;
+
+  function buildNavUrl(kind, place){
+    place = String(place == null ? "" : place).trim();
+    if(!place || !NAV_SCHEME_BUILDERS[kind]) return "";
+    return NAV_SCHEME_BUILDERS[kind](place);
+  }
+  function buildNavFallbackUrl(kind, place){
+    place = String(place == null ? "" : place).trim();
+    if(!place || !NAV_WEB_BUILDERS[kind]) return "";
+    return NAV_WEB_BUILDERS[kind](place);
+  }
+  function cancelNavFallback(){
+    if(navPendingFallback){
+      if(navPendingFallback.timer) clearTimeout(navPendingFallback.timer);
+      navPendingFallback = null;
+    }
+  }
+  function launchSchemeWithFallback(schemeUrl, webUrl){
+    cancelNavFallback();
+    try{ window.location.href = schemeUrl; }catch(e){}
+    if(!webUrl) return;
+    var token = { timer: null };
+    navPendingFallback = token;
+    token.timer = setTimeout(function(){
+      if(navPendingFallback !== token) return;   // 앱이 열려 화면을 떠났거나 취소됨
+      navPendingFallback = null;
+      try{ window.location.href = webUrl; }catch(e){}
+    }, NAV_FALLBACK_MS);
+  }
+  function onNavPageLeave(){
+    cancelNavFallback();
+  }
+  function buildSearchUrl(kind, query){
+    query = String(query == null ? "" : query).trim();
+    if(!query) return "";
+    if(kind === "naver") return "https://search.naver.com/search.naver?query=" + encodeURIComponent(query);
+    if(kind === "google") return "https://www.google.com/search?q=" + encodeURIComponent(query);
+    return "";
+  }
+  function searchQueryFor(g){
+    var place = String(g.meeting.place || "").trim();
+    var menu = String(g.meeting.menu || "").trim();
+    if(place && menu) return place + " " + menu;
+    return place || menu || "";
+  }
+
+  /* ===== 그리기 ===== */
+  function renderGroupChips(){
+    var box = $("group-chips");
+    box.innerHTML = "";
+    state.groups.forEach(function(g){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (g.id === state.currentGroupId ? " on" : "");
+      b.textContent = g.emoji + " " + g.name;
+      b.addEventListener("click", function(){
+        if(state.currentGroupId === g.id) return;
+        state.currentGroupId = g.id;
+        state.editingMemberId = null;
+        clearArmed();
+        save();
+        renderAll();
+      });
+      box.appendChild(b);
+    });
+    var add = document.createElement("button");
+    add.type = "button";
+    add.className = "chip add-chip";
+    add.textContent = "＋ 새 모임";
+    add.addEventListener("click", showGroupAddForm);
+    box.appendChild(add);
+  }
+
+  function showGroupAddForm(){
+    var row = $("group-add-row");
+    row.style.display = "flex";
+    row.classList.add("open");
+    var inp = $("new-group-name");
+    if(inp && inp.focus) inp.focus();
+  }
+  function hideGroupAddForm(){
+    var row = $("group-add-row");
+    row.style.display = "none";
+    row.classList.remove("open");
+    $("new-group-name").value = "";
+  }
+  function submitGroupAdd(){
+    var inp = $("new-group-name");
+    var name = String(inp.value || "").trim();
+    if(!name){ showToast("⚠️ 모임 이름을 먼저 적어 주세요"); if(inp.focus) inp.focus(); return; }
+    var g = emptyGroup(name, "👥");
+    state.groups.push(g);
+    state.currentGroupId = g.id;
+    state.editingMemberId = null;
+    clearArmed();
+    hideGroupAddForm();
+    save();
+    renderAll();
+    showToast("✅ '" + name + "' 모임을 만들었어요");
+  }
+
+  /* ===== 빈 모임인지 확인 · ✨ 예시 채워보기 · 🧹 이 모임 비우기 ===== */
+  function updateArmStates(){
+    updateGroupDelBtnState();
+    updateClearBtnState();
+  }
+  function isGroupEmpty(g){
+    if(!g) return true;
+    var m = g.meeting || {};
+    return g.members.length === 0 && g.ledger.length === 0 &&
+      !m.date && !m.time && !m.place && !m.menu && !m.memo &&
+      !Number(g.openingBalance) && !Number(g.dueAmount);
+  }
+  function loadExampleData(){
+    var ex = exampleData();
+    var groups = state.groups.slice();
+    var changed = 0;
+    // 비어 있는 '내 모임' 자리표시자만 있으면 예시 모임으로 바꿔 준다
+    if(groups.length === 1 && groups[0].name === "내 모임" && isGroupEmpty(groups[0])) groups = [];
+    ex.groups.forEach(function(eg){
+      var idx = -1;
+      for(var i = 0; i < groups.length; i++){
+        if(groups[i].id === eg.id || groups[i].name === eg.name){ idx = i; break; }
+      }
+      if(idx < 0){
+        groups.push(eg);
+        changed++;
+      } else if(isGroupEmpty(groups[idx])){
+        // 비워 둔 같은 이름 모임은 예시로 다시 채워 준다
+        eg.id = groups[idx].id;
+        groups[idx] = eg;
+        changed++;
+      }
+      // 내용이 들어 있는 같은 이름의 모임은 덮어쓰지 않는다
+    });
+    if(changed === 0){
+      showToast("✨ 예시 모임이 이미 들어 있어요");
+      return false;
+    }
+    state.groups = groups;
+    state.editingMemberId = null;
+    if(findGroup("g_guin")) state.currentGroupId = "g_guin";
+    else if(findGroup("g_hansa")) state.currentGroupId = "g_hansa";
+    else state.currentGroupId = groups[0].id;
+    clearArmed();
+    save();
+    renderAll();
+    refreshContactSuggestions();
+    showToast("✨ 구인회·한사모 예시를 채웠어요");
+    return true;
+  }
+  function clearCurrentGroup(){
+    var g = currentGroup();
+    if(!g) return;
+    g.meeting = { date: "", time: "", place: "", menu: "", memo: "" };
+    g.openingBalance = 0;
+    g.dueAmount = 0;
+    g.members = [];
+    g.ledger = [];
+    state.editingMemberId = null;
+    save();
+    renderAll();
+    refreshContactSuggestions();
+    showToast("🧹 '" + g.name + "' 모임 내용을 비웠어요");
+  }
+  function updateClearBtnState(){
+    var g = currentGroup();
+    var btn = $("btn-clear-group");
+    if(!btn || !g) return;
+    var armed = isArmed("clear:" + g.id);
+    btn.textContent = armed ? "⚠️ 정말 비울까요? 한 번 더 누르세요" : "🧹 이 모임 비우기";
+    if(btn.classList) btn.classList.toggle("armed", armed);
+  }
+
+  function ddayInfo(dateStr){
+    if(!dateStr) return { text: "날짜 미정", cls: "none" };
+    var target = parseDateStr(dateStr);
+    var now = new Date(); now.setHours(0,0,0,0);
+    var diff = Math.round((target.getTime() - now.getTime()) / 86400000);
+    if(diff === 0) return { text: "오늘! 🎉", cls: "today" };
+    if(diff > 0) return { text: "D-" + diff + " · " + (diff === 1 ? "내일" : diff + "일 후"), cls: "soon" };
+    return { text: "D+" + Math.abs(diff) + " (지난 모임)", cls: "past" };
+  }
+
+  function updateDday(){
+    var g = currentGroup();
+    var badge = $("dday-badge");
+    var info = ddayInfo(g.meeting.date);
+    badge.textContent = info.text;
+    badge.className = "dday " + (info.cls === "none" ? "" : info.cls);
+  }
+
+  function renderPlaceLinks(){
+    var g = currentGroup();
+    var place = String(g.meeting.place || "").trim();
+    var query = searchQueryFor(g);
+    var links = {
+      "nav-tmap": buildNavUrl("tmap", place),
+      "nav-kakao": buildNavUrl("kakao", place),
+      "nav-google": buildNavUrl("google", place),
+      "nav-naver": buildNavUrl("naver", place),
+      "search-naver": buildSearchUrl("naver", query),
+      "search-google": buildSearchUrl("google", query)
+    };
+    Object.keys(links).forEach(function(id){
+      var a = $(id);
+      if(!a) return;
+      if(links[id]){
+        a.setAttribute("href", links[id]);
+        a.classList.remove("off");
+      } else {
+        a.setAttribute("href", "#");
+        a.classList.add("off");
+      }
+    });
+  }
+
+  function renderMeeting(){
+    var g = currentGroup();
+    var m = g.meeting;
+    $("meeting-title").textContent = g.emoji + " " + g.name + " 다음 모임";
+    $("m-date").value = m.date || "";
+    $("m-time").value = m.time || "";
+    $("m-place").value = m.place || "";
+    $("m-menu").value = m.menu || "";
+    $("m-memo").value = m.memo || "";
+    updateDday();
+    renderPlaceLinks();
+    updateGroupDelBtnState();
+    updateSaveFileHint();
+  }
+
+  function updateSaveFileHint(){
+    var g = currentGroup();
+    var el = $("save-file-hint");
+    if(el) el.innerHTML = "파일 이름: <b>" + esc(groupFileName(g)) + "</b>";
+  }
+
+  function updateGroupDelBtnState(){
+    var g = currentGroup();
+    var btn = $("btn-del-group");
+    var armed = isArmed("g:" + g.id);
+    btn.textContent = armed ? "⚠️ 정말 삭제? 한 번 더 누르세요" : "🗑️ 이 모임 삭제";
+    btn.classList.toggle("armed", armed);
+  }
+
+  function renderOpeningField(){
+    var g = currentGroup();
+    $("opening-balance").value = g.openingBalance ? String(g.openingBalance) : "";
+    $("due-amount").value = g.dueAmount ? String(g.dueAmount) : "";
+  }
+
+  function renderSummary(){
+    var g = currentGroup();
+    var t = computeTotals(g);
+    $("sum-open").textContent = wonSigned(t.open);
+    $("sum-in").textContent = won(t.sumIn);
+    $("sum-out").textContent = won(t.sumOut);
+    $("sum-bal").textContent = wonSigned(t.bal);
+    $("bal-box").classList.toggle("neg", t.bal < 0);
+    $("formula-line").textContent = "이월금 " + wonSigned(t.open) + " + 들어온 돈 " + won(t.sumIn) + " − 나간 돈 " + won(t.sumOut) + " = " + wonSigned(t.bal);
+  }
+
+  function buildMemberEditCard(g, m){
+    var row = document.createElement("div");
+    row.className = "member editing";
+    row.setAttribute("data-editing-id", m.id);
+
+    var nameInp = document.createElement("input");
+    nameInp.className = "input";
+    nameInp.type = "text";
+    nameInp.value = m.name;
+    nameInp.setAttribute("placeholder", "이름");
+    nameInp.setAttribute("aria-label", "회원 이름");
+
+    var phoneInp = document.createElement("input");
+    phoneInp.className = "input";
+    phoneInp.type = "tel";
+    phoneInp.value = m.phone || "";
+    phoneInp.setAttribute("placeholder", "전화번호 (예: 010-1234-5678)");
+    phoneInp.setAttribute("aria-label", "회원 전화번호");
+    attachNameAutofill(nameInp, phoneInp);
+
+    var act = document.createElement("div");
+    act.className = "edit-actions";
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "btn btn-primary";
+    saveBtn.textContent = "💾 저장";
+    saveBtn.addEventListener("click", function(){
+      var newName = String(nameInp.value || "").trim();
+      var newPhone = String(phoneInp.value || "").trim();
+      if(!newName){ showToast("⚠️ 회원 이름은 비울 수 없어요"); if(nameInp.focus) nameInp.focus(); return; }
+      m.name = newName;
+      m.phone = newPhone;
+      state.editingMemberId = null;
+      // 장부에 남아 있는 회원 이름도 함께 바꿔 둔다
+      g.ledger.forEach(function(t){ if(t.memberId === m.id) t.memberName = newName; });
+      save();
+      renderMembersBlock();
+      renderLedger();
+      showToast("✅ " + m.name + " 회원 정보를 저장했어요" + (newPhone ? " · 📞 " + formatPhone(newPhone) : ""));
+    });
+
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn btn-ghost";
+    cancelBtn.textContent = "취소";
+    cancelBtn.addEventListener("click", function(){
+      state.editingMemberId = null;
+      renderMembers();
+    });
+
+    act.appendChild(saveBtn);
+    act.appendChild(cancelBtn);
+    row.appendChild(nameInp);
+    row.appendChild(phoneInp);
+    row.appendChild(act);
+    return row;
+  }
+
+  function renderMembers(){
+    var g = currentGroup();
+    var list = $("member-list");
+    list.innerHTML = "";
+    var att = 0, abs = 0, un = 0;
+    g.members.forEach(function(m){
+      if(m.attend === "att") att++;
+      else if(m.attend === "abs") abs++;
+      else un++;
+    });
+    $("cnt-att").textContent = att;
+    $("cnt-abs").textContent = abs;
+    $("cnt-un").textContent = un;
+
+    if(g.members.length === 0){
+      list.innerHTML = '<div class="empty-box">아직 등록된 회원이 없어요.<br>아래에서 이름과 전화번호를 넣어 회원을 추가해 보세요.</div>';
+      return;
+    }
+    g.members.forEach(function(m){
+      if(state.editingMemberId === m.id){
+        list.appendChild(buildMemberEditCard(g, m));
+        return;
+      }
+      var row = document.createElement("div");
+      row.className = "member";
+      row.setAttribute("data-member-id", m.id);
+
+      var top = document.createElement("div");
+      top.className = "m-top";
+
+      var nm = document.createElement("div");
+      nm.className = "m-name";
+      nm.textContent = m.name;
+      top.appendChild(nm);
+
+      var mini = document.createElement("div");
+      mini.className = "m-mini";
+
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "m-edit";
+      edit.textContent = "✏️ 수정";
+      edit.addEventListener("click", function(){
+        state.editingMemberId = m.id;
+        renderMembers();
+      });
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "m-del" + (isArmed("m:" + m.id) ? " armed" : "");
+      del.textContent = isArmed("m:" + m.id) ? "정말 삭제?" : "삭제";
+      del.addEventListener("click", function(){
+        armOrConfirm("m:" + m.id, function(){
+          g.members = g.members.filter(function(x){ return x.id !== m.id; });
+          if(state.editingMemberId === m.id) state.editingMemberId = null;
+          save();
+          renderMembersBlock();
+          showToast("🗑️ " + m.name + " 회원을 삭제했어요");
+        }, renderMembersBlock);
+      });
+
+      mini.appendChild(edit);
+      mini.appendChild(del);
+      top.appendChild(mini);
+      row.appendChild(top);
+
+      var phone = String(m.phone || "").trim();
+      if(phone){
+        var num = document.createElement("div");
+        num.className = "m-phone-num";
+        num.textContent = formatPhone(phone);
+        row.appendChild(num);
+      }
+
+      var bigRow = document.createElement("div");
+      bigRow.className = "m-big-row";
+
+      if(phone){
+        var telA = document.createElement("a");
+        telA.className = "m-phone";
+        telA.setAttribute("href", telHref(phone));
+        telA.textContent = "📞 전화하기";
+        bigRow.appendChild(telA);
+      } else {
+        var noPh = document.createElement("span");
+        noPh.className = "m-phone none";
+        noPh.textContent = "전화번호 없음";
+        bigRow.appendChild(noPh);
+      }
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "m-toggle" + (m.attend ? " " + m.attend : "");
+      btn.textContent = m.attend === "att" ? "⭕ 참석" : (m.attend === "abs" ? "❌ 불참" : "❔ 미정");
+      btn.addEventListener("click", function(){
+        if(m.attend === "att") m.attend = "abs";
+        else if(m.attend === "abs") m.attend = "";
+        else m.attend = "att";
+        if(navigator.vibrate) navigator.vibrate(10);
+        save();
+        renderMembersBlock();
+      });
+
+      bigRow.appendChild(btn);
+      row.appendChild(bigRow);
+      list.appendChild(row);
+    });
+  }
+
+  function renderMemberSelect(){
+    var g = currentGroup();
+    var sel = $("l-member");
+    if(!sel) return;
+    var prev = sel.value || "";
+    sel.innerHTML = "";
+    var o0 = document.createElement("option");
+    o0.value = "";
+    o0.textContent = "고르지 않음";
+    sel.appendChild(o0);
+    g.members.forEach(function(m){
+      var o = document.createElement("option");
+      o.value = m.id;
+      o.textContent = m.name + (m.phone ? " (" + formatPhone(m.phone) + ")" : "");
+      sel.appendChild(o);
+    });
+    var still = false;
+    g.members.forEach(function(m){ if(m.id === prev) still = true; });
+    sel.value = still ? prev : "";
+  }
+
+  function renderMembersBlock(){
+    renderMembers();
+    renderMemberSelect();
+    renderDues();
+    refreshContactSuggestions();
+  }
+
+  function renderDues(){
+    var g = currentGroup();
+    var box = $("dues-list");
+    var sum = $("dues-summary");
+    box.innerHTML = "";
+    var info = computeDues(g);
+    if(g.members.length === 0){
+      sum.textContent = "회원을 먼저 등록해 주세요. (1번 모임 · 회원 탭)";
+      return;
+    }
+    if(info.due <= 0){
+      sum.textContent = monthLabel(info.month) + " · 한 사람당 회비를 적으면 낸 사람 / 안 낸 사람을 자동으로 보여 드려요.";
+    } else {
+      sum.textContent = monthLabel(info.month) + " · 한 사람당 " + won(info.due) + " · 낸 사람 " + info.paidCount + "명 / 안 낸 사람 " + info.unpaidCount + "명";
+    }
+    var paidRows = [], unpaidRows = [];
+    info.rows.forEach(function(r){
+      var isPaid = (r.status === "paid") || (info.due <= 0 && r.paid > 0);
+      if(isPaid) paidRows.push(r); else unpaidRows.push(r);
+    });
+
+    function makeRow(r){
+      var row = document.createElement("div");
+      row.className = "due-row " + r.status;
+
+      var nm = document.createElement("span");
+      nm.className = "due-name";
+      nm.textContent = r.name;
+
+      var st = document.createElement("span");
+      st.className = "due-status";
+      if(info.due > 0){
+        if(r.status === "paid") st.textContent = "✅ 냈다" + (r.paid > info.due ? " (" + won(r.paid) + ")" : "");
+        else if(r.status === "partial") st.textContent = "🟡 조금 냄 " + won(r.paid) + " / " + won(info.due);
+        else st.textContent = "❌ 아직 안 냄";
+      } else {
+        st.textContent = r.paid > 0 ? ("💰 " + won(r.paid) + " 냄") : "–";
+      }
+      row.appendChild(nm);
+      row.appendChild(st);
+
+      if(info.due > 0 && r.status !== "paid"){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "due-btn";
+        b.textContent = "냈다 표시";
+        b.addEventListener("click", function(){ recordDuePayment(g, r, info); });
+        row.appendChild(b);
+      }
+      return row;
+    }
+
+    function makeGroup(title, rows, cls, emptyMsg){
+      var grp = document.createElement("div");
+      grp.className = "due-group " + cls;
+      var h = document.createElement("div");
+      h.className = "due-group-title " + cls;
+      h.textContent = title + " (" + rows.length + "명)";
+      grp.appendChild(h);
+      if(rows.length === 0 && emptyMsg){
+        var em = document.createElement("div");
+        em.className = "due-all-good";
+        em.textContent = emptyMsg;
+        grp.appendChild(em);
+      } else if(rows.length > 0){
+        var list = document.createElement("div");
+        list.className = "due-group-list";
+        rows.forEach(function(r){ list.appendChild(makeRow(r)); });
+        grp.appendChild(list);
+      }
+      return grp;
+    }
+
+    if(info.due <= 0){
+      box.appendChild(makeGroup("✅ 낸 사람", paidRows, "paid", "아직 낸 사람이 없어요"));
+      if(unpaidRows.length) box.appendChild(makeGroup("⬜ 아직 안 낸 사람", unpaidRows, "unpaid", ""));
+    } else {
+      box.appendChild(makeGroup("❌ 아직 안 낸 사람", unpaidRows, "unpaid", unpaidRows.length === 0 ? "모두 냈어요! 🎉" : ""));
+      box.appendChild(makeGroup("✅ 낸 사람", paidRows, "paid", paidRows.length === 0 ? "아직 낸 사람이 없어요" : ""));
+    }
+  }
+
+  function recordDuePayment(g, r, info){
+    var mem = null;
+    for(var i = 0; i < g.members.length; i++){ if(g.members[i].id === r.id) mem = g.members[i]; }
+    if(!mem) return;
+    var remaining = Math.max(1, info.due - r.paid);
+    var month = info.month;
+    var date = (month === todayStr().slice(0, 7)) ? todayStr() : (month + "-01");
+    var mm = Number(month.slice(5, 7));
+    g.ledger.push({
+      id: uid(), date: date, type: "in",
+      title: mm + "월 회비 - " + mem.name,
+      amount: remaining, memo: "",
+      memberId: mem.id, memberName: mem.name
+    });
+    save();
+    renderLedger();
+    showToast("✅ " + mem.name + " 회비 " + won(remaining) + " 입금을 기록했어요");
+  }
+
+  function renderLedger(){
+    var g = currentGroup();
+    renderSummary();
+
+    var box = $("ledger-list");
+    box.innerHTML = "";
+    if(g.ledger.length === 0){
+      box.innerHTML = '<div class="empty-box">아직 내역이 없어요.<br>위에서 첫 들어온 돈·나간 돈을 적어 보세요.</div>';
+      renderDues();
+      return;
+    }
+    sortedLedger(g).forEach(function(t){
+      var key = "l:" + t.id;
+      var item = document.createElement("div");
+      item.className = "ledger-item " + (t.type === "out" ? "out" : "in");
+
+      var main = document.createElement("div");
+      main.className = "li-main";
+      var d = parseDateStr(t.date);
+      var dateText = (t.date || "").replace(/-/g, ".") + " (" + DAY_NAMES[d.getDay()] + ")";
+      var subParts = [esc(dateText)];
+      if(t.memberName) subParts.push("회원: " + esc(t.memberName));
+      if(t.memo) subParts.push(esc(t.memo));
+      main.innerHTML = '<div class="li-title">' + (t.type === "out" ? "➖ " : "➕ ") + esc(t.title) + '</div>' +
+        '<div class="li-sub">' + subParts.join(" · ") + '</div>';
+
+      var amt = document.createElement("div");
+      amt.className = "li-amount";
+      amt.textContent = (t.type === "out" ? "-" : "+") + won(t.amount);
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "m-del" + (isArmed(key) ? " armed" : "");
+      del.textContent = isArmed(key) ? "정말 삭제?" : "삭제";
+      del.addEventListener("click", function(){
+        armOrConfirm(key, function(){
+          g.ledger = g.ledger.filter(function(x){ return x.id !== t.id; });
+          save();
+          renderLedger();
+          showToast("🗑️ 기록을 삭제했어요");
+        }, renderLedger);
+      });
+
+      item.appendChild(main);
+      item.appendChild(amt);
+      item.appendChild(del);
+      box.appendChild(item);
+    });
+    renderDues();
+  }
+
+  function renderTypeToggle(){
+    $("type-in").classList.toggle("on", state.ledgerType === "in");
+    $("type-out").classList.toggle("on", state.ledgerType === "out");
+  }
+
+  function renderAll(){
+    renderGroupChips();
+    renderMeeting();
+    renderOpeningField();
+    renderMembersBlock();
+    renderLedger();
+    renderTypeToggle();
+    updateGroupDelBtnState();
+    updateClearBtnState();
+    applyTabClasses();
+  }
+
+  /* ===== 진짜 엑셀(.xlsx) · CSV 내보내기 =====
+     표준 OOXML(.xlsx)을 외부 라이브러리 없이 순수 JS로 직접 만든다.
+     ZIP은 무압축(STORE) + 표준 CRC32 → 안드로이드 엑셀·한컴오피스·구글 시트에서 경고 없이 바로 열린다. */
+
+  /* --- CRC32 (ZIP 표준 다항식 0xEDB88320) --- */
+  var XLSX_CRC_TABLE = null;
+  function crc32Table(){
+    if(XLSX_CRC_TABLE) return XLSX_CRC_TABLE;
+    var t = [];
+    for(var n = 0; n < 256; n++){
+      var c = n;
+      for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    XLSX_CRC_TABLE = t;
+    return t;
+  }
+  function crc32(bytes){
+    var t = crc32Table();
+    var c = 0xFFFFFFFF;
+    for(var i = 0; i < bytes.length; i++) c = t[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  /* --- 문자열 → UTF-8 바이트 (TextEncoder 없이 모든 웹뷰에서 동작) --- */
+  function utf8Encode(str){
+    var s = String(str == null ? "" : str);
+    var out = [];
+    for(var i = 0; i < s.length; i++){
+      var cp = s.charCodeAt(i);
+      if(cp >= 0xD800 && cp <= 0xDBFF && i + 1 < s.length){
+        var lo = s.charCodeAt(i + 1);
+        if(lo >= 0xDC00 && lo <= 0xDFFF){
+          cp = ((cp - 0xD800) << 10) + (lo - 0xDC00) + 0x10000;
+          i++;
+        } else cp = 0xFFFD;   // 짝이 없는 서로게이트는 안전하게 대체
+      } else if(cp >= 0xD800 && cp <= 0xDFFF){
+        cp = 0xFFFD;
+      }
+      if(cp < 0x80){ out.push(cp); }
+      else if(cp < 0x800){ out.push(0xC0 | (cp >> 6), 0x80 | (cp & 0x3F)); }
+      else if(cp < 0x10000){ out.push(0xE0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F)); }
+      else { out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F)); }
+    }
+    return out;
+  }
+
+  /* --- XML 안전 처리: 제어문자 제거 + & < > " ' 이스케이프 --- */
+  function xmlEsc(s){
+    var str = String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
+    return str.replace(/[&<>"']/g, function(c){
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;"}[c];
+    });
+  }
+  function xlCol(n){
+    var s = "";
+    while(n > 0){ var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  function xlRef(row, col){ return xlCol(col) + row; }
+
+  /* --- styles.xml의 cellXfs 순서 (0번부터) --- */
+  var XS_TITLE = 1;      // 흰 글씨 굵게 + 갈색 배경
+  var XS_SUB = 2;        // 작은 회색 글씨 (오른쪽 정렬)
+  var XS_SEC = 3;        // 구역 제목 (갈색 굵게 + 연한 배경)
+  var XS_LABEL = 4;      // 항목 이름 (굵게 + 연한 크림색)
+  var XS_TH = 5;         // 표 머리글 (가운데 정렬)
+  var XS_TD = 6;         // 일반 글씨 칸 (줄바꿈)
+  var XS_NUM = 7;        // 금액 칸 (#,##0, 오른쪽 정렬)
+  var XS_CTR = 8;        // 가운데 정렬 글씨 칸
+  var XS_TOT_LAB = 9;    // 합계 줄 이름 (노란 배경)
+  var XS_TOT_NUM = 10;   // 합계 줄 금액 (노란 배경 + #,##0)
+  var XS_IN = 11;        // 입금 (초록 굵게)
+  var XS_OUT = 12;       // 지출 (빨강 굵게)
+  var XS_FOOT = 13;      // 맨 아래 안내 글씨
+  var XS_BLUE_LAB = 14;  // 이번 달 회비 구역 이름 (연한 파랑)
+  var XS_BLUE_NUM = 15;  // 이번 달 회비 금액
+  var XS_INT = 16;       // 번호 같은 정수 (가운데 정렬)
+
+  var XLSX_STYLES_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts>' +
+    '<fonts count="7">' +
+      '<font><sz val="11"/><name val="맑은 고딕"/><family val="2"/></font>' +
+      '<font><b/><sz val="16"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/><family val="2"/></font>' +
+      '<font><sz val="9"/><color rgb="FF74665A"/><name val="맑은 고딕"/><family val="2"/></font>' +
+      '<font><b/><sz val="12"/><color rgb="FF8A3D12"/><name val="맑은 고딕"/><family val="2"/></font>' +
+      '<font><b/><sz val="11"/><color rgb="FF2A2016"/><name val="맑은 고딕"/><family val="2"/></font>' +
+      '<font><b/><sz val="11"/><color rgb="FF15803D"/><name val="맑은 고딕"/><family val="2"/></font>' +
+      '<font><b/><sz val="11"/><color rgb="FFC0392B"/><name val="맑은 고딕"/><family val="2"/></font>' +
+    '</fonts>' +
+    '<fills count="7">' +
+      '<fill><patternFill patternType="none"/></fill>' +
+      '<fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFB3541E"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFDEEDE"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFBF7F1"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF3BF"/><bgColor indexed="64"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F7FF"/><bgColor indexed="64"/></patternFill></fill>' +
+    '</fills>' +
+    '<borders count="2">' +
+      '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+      '<border><left style="thin"><color rgb="FFB9A48F"/></left><right style="thin"><color rgb="FFB9A48F"/></right><top style="thin"><color rgb="FFB9A48F"/></top><bottom style="thin"><color rgb="FFB9A48F"/></bottom><diagonal/></border>' +
+    '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="17">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+      '<xf numFmtId="164" fontId="4" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="6" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="4" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="164" fontId="4" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>';
+
+  /* --- 시트 한 장을 쌓는 작은 도우미 --- */
+  function XsSheet(){
+    this.rows = {};
+    this.merges = [];
+    this.cols = [];
+    this.maxRow = 0;
+    this.maxCol = 0;
+  }
+  XsSheet.prototype.set = function(row, col, value, style, isNum){
+    if(!this.rows[row]) this.rows[row] = {};
+    this.rows[row][col] = { v: value, s: (style == null ? 0 : style), num: !!isNum };
+    if(row > this.maxRow) this.maxRow = row;
+    if(col > this.maxCol) this.maxCol = col;
+    return this;
+  };
+  /* c1~c2칸을 합친 칸 (mergeCell) */
+  XsSheet.prototype.wide = function(row, c1, c2, value, style, isNum){
+    this.set(row, c1, value, style, isNum);
+    for(var c = c1 + 1; c <= c2; c++) this.set(row, c, "", style, false);
+    if(c2 > c1) this.merges.push(xlRef(row, c1) + ":" + xlRef(row, c2));
+    return this;
+  };
+  XsSheet.prototype.col = function(col, width){
+    this.cols.push('<col min="' + col + '" max="' + col + '" width="' + width + '" customWidth="1"/>');
+    return this;
+  };
+  XsSheet.prototype.toXml = function(){
+    var out = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<dimension ref="A1:' + xlRef(this.maxRow || 1, this.maxCol || 1) + '"/>' +
+      '<sheetViews><sheetView workbookViewId="0"/></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="18"/>';
+    if(this.cols.length) out += '<cols>' + this.cols.join("") + '</cols>';
+    out += '<sheetData>';
+    for(var r = 1; r <= this.maxRow; r++){
+      var rowObj = this.rows[r];
+      if(!rowObj){ out += '<row r="' + r + '"/>'; continue; }
+      var cols = Object.keys(rowObj).map(Number).sort(function(a, b){ return a - b; });
+      out += '<row r="' + r + '">';
+      for(var i = 0; i < cols.length; i++){
+        var c = cols[i];
+        var cell = rowObj[c];
+        var ref = xlRef(r, c);
+        if(cell.num){
+          out += '<c r="' + ref + '" s="' + cell.s + '"><v>' + (Number(cell.v) || 0) + '</v></c>';
+        } else if(cell.v === "" || cell.v == null){
+          out += '<c r="' + ref + '" s="' + cell.s + '"/>';
+        } else {
+          out += '<c r="' + ref + '" s="' + cell.s + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(cell.v) + '</t></is></c>';
+        }
+      }
+      out += '</row>';
+    }
+    out += '</sheetData>';
+    if(this.merges.length){
+      out += '<mergeCells count="' + this.merges.length + '">';
+      for(var mi = 0; mi < this.merges.length; mi++) out += '<mergeCell ref="' + this.merges[mi] + '"/>';
+      out += '</mergeCells>';
+    }
+    out += '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>';
+    out += '</worksheet>';
+    return out;
+  };
+
+  /* --- .xlsx 안에 들어가는 XML 부품들 --- */
+  function xlsxContentTypesXml(n){
+    var s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>';
+    for(var i = 1; i <= n; i++){
+      s += '<Override PartName="/xl/worksheets/sheet' + i + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    }
+    s += '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>';
+    s += '</Types>';
+    return s;
+  }
+  function xlsxRootRelsXml(){
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+  }
+  function xlsxWorkbookXml(sheetNames){
+    var s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets>';
+    for(var i = 0; i < sheetNames.length; i++){
+      s += '<sheet name="' + xmlEsc(sheetNames[i]) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
+    }
+    s += '</sheets></workbook>';
+    return s;
+  }
+  function xlsxWorkbookRelsXml(n){
+    var s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+    for(var i = 1; i <= n; i++){
+      s += '<Relationship Id="rId' + i + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + i + '.xml"/>';
+    }
+    s += '<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+    s += '</Relationships>';
+    return s;
+  }
+
+  /* --- ZIP(STORE, 무압축) 만들기 --- */
+  function dosDateTime(d){
+    var year = d.getFullYear();
+    if(year < 1980) year = 1980;
+    var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | (Math.floor(d.getSeconds() / 2) & 31);
+    var date = (((year - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    return { time: time, date: date };
+  }
+  function pushU16(arr, v){ arr.push(v & 255, (v >>> 8) & 255); }
+  function pushU32(arr, v){ arr.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); }
+
+  function buildZipStore(files){
+    var out = [];
+    var central = [];
+    var d = dosDateTime(new Date());
+    var i, j;
+    for(i = 0; i < files.length; i++){
+      var nameBytes = utf8Encode(files[i].name);
+      var dataBytes = utf8Encode(files[i].text);
+      var crc = crc32(dataBytes);
+      var len = dataBytes.length;
+      var start = out.length;                       // 이 파일의 로컬 헤더가 시작하는 위치
+      /* 로컬 파일 헤더 (30바이트 + 이름 + 내용) */
+      pushU32(out, 0x04034B50);
+      pushU16(out, 20);                             // 필요한 ZIP 버전 2.0
+      pushU16(out, 0x0800);                         // 파일 이름 UTF-8
+      pushU16(out, 0);                              // 압축 방식 0 = STORE
+      pushU16(out, d.time);
+      pushU16(out, d.date);
+      pushU32(out, crc);
+      pushU32(out, len);                            // 압축 크기 = 원래 크기
+      pushU32(out, len);
+      pushU16(out, nameBytes.length);
+      pushU16(out, 0);                              // 확장 필드 없음
+      for(j = 0; j < nameBytes.length; j++) out.push(nameBytes[j]);
+      for(j = 0; j < len; j++) out.push(dataBytes[j]);
+      /* 중앙 디렉터리 항목 (46바이트 + 이름) */
+      pushU32(central, 0x02014B50);
+      pushU16(central, 20);                         // 만든 프로그램 버전
+      pushU16(central, 20);                         // 필요한 ZIP 버전
+      pushU16(central, 0x0800);
+      pushU16(central, 0);
+      pushU16(central, d.time);
+      pushU16(central, d.date);
+      pushU32(central, crc);
+      pushU32(central, len);
+      pushU32(central, len);
+      pushU16(central, nameBytes.length);
+      pushU16(central, 0);                          // 확장 필드 길이
+      pushU16(central, 0);                          // 주석 길이
+      pushU16(central, 0);                          // 시작 디스크 번호
+      pushU16(central, 0);                          // 내부 속성
+      pushU32(central, 0);                          // 외부 속성
+      pushU32(central, start);                      // 로컬 헤더 위치
+      for(j = 0; j < nameBytes.length; j++) central.push(nameBytes[j]);
+    }
+    var cdStart = out.length;
+    for(i = 0; i < central.length; i++) out.push(central[i]);
+    var cdSize = out.length - cdStart;
+    /* 중앙 디렉터리 끝 (22바이트) */
+    pushU32(out, 0x06054B50);
+    pushU16(out, 0);
+    pushU16(out, 0);
+    pushU16(out, files.length);
+    pushU16(out, files.length);
+    pushU32(out, cdSize);
+    pushU32(out, cdStart);
+    pushU16(out, 0);
+    return new Uint8Array(out);
+  }
+
+  /* --- 시트 3장: ① 요약 ② 회원명단 ③ 회비장부 --- */
+  function xlsxCreatedText(){
+    var now = new Date();
+    return toDateStr(now) + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+  }
+  function xlsxAttendText(a){ return a === "att" ? "참석" : (a === "abs" ? "불참" : "미정"); }
+  function xlsxDueStatusText(info, row){
+    if(info.due > 0) return row.status === "paid" ? "납부" : (row.status === "partial" ? "일부 납부" : "미납");
+    return row.paid > 0 ? "납부 기록 있음" : "-";
+  }
+  function xlsxPaidPeopleCount(info){
+    var n = 0;
+    info.rows.forEach(function(r){ if(r.paid > 0) n++; });
+    return n;
+  }
+
+  function buildXlsxSummarySheet(g, info, mLabel, created){
+    var t = computeTotals(g);
+    var m = g.meeting || {};
+    var att = 0, abs = 0, un = 0;
+    g.members.forEach(function(mem){ if(mem.attend === "att") att++; else if(mem.attend === "abs") abs++; else un++; });
+    var dateText = m.date ? (m.date + (m.time ? " " + m.time : "")) : "날짜 미정";
+    var sh = new XsSheet();
+    sh.col(1, 18).col(2, 34).col(3, 22);
+    var r = 1;
+    sh.wide(r, 1, 3, g.emoji + " " + g.name + " 모임 회비 장부", XS_TITLE); r++;
+    sh.wide(r, 1, 3, "작성일: " + created + " · 국민컴퓨터학원 '모임 일정·회비판'", XS_SUB); r++;
+    r++;
+    sh.wide(r, 1, 3, "■ 모임 정보", XS_SEC); r++;
+    var infoRows = [
+      ["모임 이름", g.emoji + " " + g.name],
+      ["다음 모임", dateText],
+      ["장소", m.place || "-"],
+      ["메뉴", m.menu || "-"],
+      ["메모", m.memo || "-"],
+      ["참석 현황", "참석 " + att + "명 · 불참 " + abs + "명 · 미정 " + un + "명 (총 " + g.members.length + "명)"]
+    ];
+    infoRows.forEach(function(pair){
+      sh.set(r, 1, pair[0], XS_LABEL);
+      sh.wide(r, 2, 3, pair[1], XS_TD);
+      r++;
+    });
+    r++;
+    sh.wide(r, 1, 3, "■ 회비 정산", XS_SEC); r++;
+    sh.set(r, 1, "항목", XS_TH); sh.set(r, 2, "금액(원)", XS_TH); sh.set(r, 3, "비고", XS_TH); r++;
+    sh.set(r, 1, "이월 총회비", XS_LABEL); sh.set(r, 2, t.open, XS_NUM, true); sh.set(r, 3, "", XS_TD); r++;
+    sh.set(r, 1, "총 회비 수입", XS_LABEL); sh.set(r, 2, t.sumIn, XS_NUM, true); sh.set(r, 3, "", XS_TD); r++;
+    sh.set(r, 1, "총 지출", XS_LABEL); sh.set(r, 2, t.sumOut, XS_NUM, true); sh.set(r, 3, "", XS_TD); r++;
+    sh.set(r, 1, "현재 총 잔액", XS_TOT_LAB); sh.set(r, 2, t.bal, XS_TOT_NUM, true); sh.set(r, 3, "", XS_TOT_LAB); r++;
+    sh.set(r, 1, "계산", XS_LABEL);
+    sh.wide(r, 2, 3, "이월 총회비 " + wonSigned(t.open) + " + 총 수입 " + won(t.sumIn) + " − 총 지출 " + won(t.sumOut) + " = 현재 총 잔액 " + wonSigned(t.bal), XS_TD); r++;
+    r++;
+    sh.wide(r, 1, 3, "■ 이번 달 회비 (" + mLabel + ")", XS_SEC); r++;
+    sh.set(r, 1, "한 사람당 회비", XS_BLUE_LAB); sh.set(r, 2, info.due, XS_BLUE_NUM, true); sh.set(r, 3, "", XS_TD); r++;
+    var paidNames = [], unpaidNames = [];
+    info.rows.forEach(function(row){
+      if(info.due > 0){
+        if(row.status === "paid") paidNames.push(row.name);
+        else if(row.status === "partial") unpaidNames.push(row.name + "(일부 냄)");
+        else unpaidNames.push(row.name);
+      } else if(row.paid > 0){
+        paidNames.push(row.name);
+      }
+    });
+    sh.set(r, 1, "낸 사람", XS_LABEL);
+    sh.wide(r, 2, 3, info.due > 0 ? ("낸 사람 " + info.paidCount + "명 · 안 낸 사람 " + info.unpaidCount + "명 (총 " + g.members.length + "명)") : "-", XS_TD); r++;
+    sh.set(r, 1, "낸 사람 명단", XS_LABEL);
+    sh.wide(r, 2, 3, paidNames.length ? paidNames.join(", ") : "없음", XS_TD); r++;
+    sh.set(r, 1, "안 낸 사람 명단", XS_LABEL);
+    sh.wide(r, 2, 3, info.due > 0 ? (unpaidNames.length ? unpaidNames.join(", ") : "없음") : "-", XS_TD); r++;
+    r++;
+    sh.wide(r, 1, 3, "국민컴퓨터학원 · 042-673-5666 · '모임 일정·회비판' 앱에서 내보낸 파일", XS_FOOT);
+    return sh;
+  }
+
+  function buildXlsxMemberSheet(g, info, mLabel, created){
+    var sh = new XsSheet();
+    sh.col(1, 6).col(2, 14).col(3, 17).col(4, 10).col(5, 16).col(6, 12).col(7, 18);
+    var r = 1;
+    sh.wide(r, 1, 7, g.emoji + " " + g.name + " 회원 명단 (" + g.members.length + "명)", XS_TITLE); r++;
+    sh.wide(r, 1, 7, "기준 달: " + mLabel + " · 한 사람당 회비 " + won(info.due) + " · 작성일: " + created, XS_SUB); r++;
+    r++;
+    var heads = ["번호", "이름", "전화번호", "참석 여부", mLabel + " 납부", "납부액", "비고"];
+    for(var c = 0; c < heads.length; c++) sh.set(r, c + 1, heads[c], XS_TH);
+    r++;
+    var totalPaid = 0;
+    if(g.members.length === 0){
+      sh.wide(r, 1, 7, "등록된 회원이 없습니다.", XS_TD); r++;
+    } else {
+      g.members.forEach(function(mem, i){
+        var row = info.rows[i];
+        totalPaid += row.paid;
+        sh.set(r, 1, i + 1, XS_INT, true);
+        sh.set(r, 2, mem.name, XS_TD);
+        sh.set(r, 3, mem.phone ? formatPhone(mem.phone) : "-", XS_CTR);
+        sh.set(r, 4, xlsxAttendText(mem.attend), XS_CTR);
+        sh.set(r, 5, xlsxDueStatusText(info, row), XS_CTR);
+        sh.set(r, 6, row.paid, XS_NUM, true);
+        sh.set(r, 7, "", XS_TD);
+        r++;
+      });
+    }
+    sh.wide(r, 1, 5, "이번 달 납부 합계 (" + xlsxPaidPeopleCount(info) + "명 납부)", XS_TOT_LAB);
+    sh.set(r, 6, totalPaid, XS_TOT_NUM, true);
+    sh.set(r, 7, "", XS_TOT_LAB);
+    r++;
+    r++;
+    sh.wide(r, 1, 7, "국민컴퓨터학원 · 042-673-5666 · '모임 일정·회비판' 앱에서 내보낸 파일", XS_FOOT);
+    return sh;
+  }
+
+  function buildXlsxLedgerSheet(g, info, created){
+    var t = computeTotals(g);
+    var sh = new XsSheet();
+    sh.col(1, 6).col(2, 12).col(3, 8).col(4, 30).col(5, 12).col(6, 14).col(7, 22);
+    var r = 1;
+    sh.wide(r, 1, 7, g.emoji + " " + g.name + " 입출금 내역 (" + g.ledger.length + "건)", XS_TITLE); r++;
+    sh.wide(r, 1, 7, "이월 " + wonSigned(t.open) + " + 수입 " + won(t.sumIn) + " − 지출 " + won(t.sumOut) + " = 현재 총 잔액 " + wonSigned(t.bal) + " · 작성일: " + created, XS_SUB); r++;
+    r++;
+    var heads = ["번호", "날짜", "구분", "내용", "회원", "금액(원)", "메모"];
+    for(var c = 0; c < heads.length; c++) sh.set(r, c + 1, heads[c], XS_TH);
+    r++;
+    if(g.ledger.length === 0){
+      sh.wide(r, 1, 7, "등록된 입출금 내역이 없습니다.", XS_TD); r++;
+    } else {
+      sortedLedger(g).forEach(function(e, i){
+        var isOut = e.type === "out";
+        sh.set(r, 1, i + 1, XS_INT, true);
+        sh.set(r, 2, e.date, XS_CTR);
+        sh.set(r, 3, isOut ? "지출" : "입금", isOut ? XS_OUT : XS_IN);
+        sh.set(r, 4, e.title, XS_TD);
+        sh.set(r, 5, e.memberName || "-", XS_TD);
+        sh.set(r, 6, isOut ? -e.amount : e.amount, XS_NUM, true);
+        sh.set(r, 7, e.memo || "", XS_TD);
+        r++;
+      });
+    }
+    sh.wide(r, 1, 5, "현재 총 잔액 (이월 " + wonSigned(t.open) + " + 수입 " + won(t.sumIn) + " − 지출 " + won(t.sumOut) + ")", XS_TOT_LAB);
+    sh.set(r, 6, t.bal, XS_TOT_NUM, true);
+    sh.set(r, 7, "", XS_TOT_LAB);
+    r++;
+    r++;
+    sh.wide(r, 1, 7, "국민컴퓨터학원 · 042-673-5666 · '모임 일정·회비판' 앱에서 내보낸 파일", XS_FOOT);
+    return sh;
+  }
+
+  function buildXlsxFiles(g){
+    var info = computeDues(g);
+    var mLabel = monthLabel(info.month);
+    var created = xlsxCreatedText();
+    var sheetNames = ["요약", "회원명단", "회비장부"];
+    var sheets = [
+      buildXlsxSummarySheet(g, info, mLabel, created),
+      buildXlsxMemberSheet(g, info, mLabel, created),
+      buildXlsxLedgerSheet(g, info, created)
+    ];
+    var files = [];
+    files.push({ name: "[Content_Types].xml", text: xlsxContentTypesXml(sheets.length) });
+    files.push({ name: "_rels/.rels", text: xlsxRootRelsXml() });
+    files.push({ name: "xl/workbook.xml", text: xlsxWorkbookXml(sheetNames) });
+    files.push({ name: "xl/_rels/workbook.xml.rels", text: xlsxWorkbookRelsXml(sheets.length) });
+    files.push({ name: "xl/styles.xml", text: XLSX_STYLES_XML });
+    for(var i = 0; i < sheets.length; i++){
+      files.push({ name: "xl/worksheets/sheet" + (i + 1) + ".xml", text: sheets[i].toXml() });
+    }
+    return files;
+  }
+  /* 진짜 .xlsx 파일의 바이트(Uint8Array) */
+  function buildXlsxBytes(g){ return buildZipStore(buildXlsxFiles(g)); }
+
+  function csvCell(v){
+    var s = String(v == null ? "" : v);
+    if(/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function buildCsv(g){
+    var t = computeTotals(g);
+    var info = computeDues(g);
+    var m = g.meeting || {};
+    var mLabel = monthLabel(info.month);
+    var lines = [];
+    function add(arr){ lines.push(arr.map(csvCell).join(",")); }
+    add(["모임", g.name]);
+    add(["작성일", todayStr()]);
+    add(["다음 모임", m.date ? (m.date + (m.time ? " " + m.time : "")) : "날짜 미정"]);
+    add(["장소", m.place || ""]);
+    add(["메뉴", m.menu || ""]);
+    add(["이월 총회비", t.open]);
+    add(["총 회비 수입", t.sumIn]);
+    add(["총 지출", t.sumOut]);
+    add(["현재 총 잔액", t.bal]);
+    lines.push("");
+    add(["회원 명단"]);
+    add(["이름", "전화번호", "참석 여부", mLabel + " 납부", "납부액"]);
+    g.members.forEach(function(mem, i){
+      var row = info.rows[i];
+      var attTxt = mem.attend === "att" ? "참석" : (mem.attend === "abs" ? "불참" : "미정");
+      var stTxt;
+      if(info.due > 0) stTxt = row.status === "paid" ? "납부" : (row.status === "partial" ? "일부 납부" : "미납");
+      else stTxt = row.paid > 0 ? "납부 기록 있음" : "-";
+      add([mem.name, mem.phone ? formatPhone(mem.phone) : "", attTxt, stTxt, row.paid]);
+    });
+    lines.push("");
+    add(["입출금 내역"]);
+    add(["날짜", "구분", "내용", "회원", "금액", "메모"]);
+    sortedLedger(g).forEach(function(e){
+      add([e.date, e.type === "out" ? "지출" : "입금", e.title, e.memberName || "", e.type === "out" ? -e.amount : e.amount, e.memo || ""]);
+    });
+    lines.push("");
+    add(["합계", "이월 " + wonSigned(t.open) + " + 수입 " + won(t.sumIn) + " − 지출 " + won(t.sumOut) + " = " + wonSigned(t.bal)]);
+    return lines.join("\r\n");
+  }
+
+  function safeFileName(s){
+    return String(s == null ? "" : s).replace(/[\\\/:*?"<>|]/g, " ").replace(/\s+/g, "_").replace(/^_+|_+$/g, "") || "모임";
+  }
+
+  function isAndroidWebView(){
+    try{
+      var ua = String((navigator && navigator.userAgent) || "");
+      return /; wv\)/i.test(ua) || /HTMLViewer/i.test(ua);
+    }catch(e){ return false; }
+  }
+  function showDownloadFallbackGuide(msg){
+    var box = $("download-fallback-box");
+    if(box && box.classList) box.classList.add("show");
+    showToast(msg || "⚠️ 파일 저장이 막혔어요 · 💬 카톡에 올릴 내용 복사를 눌러 붙여넣거나, 오른쪽 위 ⋮ → Chrome으로 열어 주세요");
+  }
+
+  function downloadBlob(filename, blob, quietFallback){
+    try{
+      if(!blob) throw new Error("no blob");
+      var U = (typeof window !== "undefined" && window.URL) ? window.URL : (typeof URL !== "undefined" ? URL : null);
+      if(!U || typeof U.createObjectURL !== "function") throw new Error("no blob url");
+      var url = U.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.download = filename;
+      if(a.setAttribute) a.setAttribute("download", filename);
+      a.href = url;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      if(a.parentNode && a.parentNode.removeChild) a.parentNode.removeChild(a);
+      setTimeout(function(){ try{ U.revokeObjectURL(url); }catch(e){} }, 2000);
+      return true;
+    }catch(e){
+      if(!quietFallback) showDownloadFallbackGuide();
+      return false;
+    }
+  }
+
+  function exportXlsx(){
+    var g = currentGroup();
+    var bytes = buildXlsxBytes(g);
+    var blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    var ok = downloadBlob(safeFileName(g.name) + "_모임회비_" + todayStr().replace(/-/g, "") + ".xlsx", blob);
+    if(ok){
+      if(isAndroidWebView()) showDownloadFallbackGuide("📱 여기서는 파일 저장이 막힐 수 있어요 · 💬 카톡에 올릴 내용 복사를 눌러 붙여넣거나, 오른쪽 위 ⋮ → Chrome으로 열어 주세요");
+      else showToast("📊 엑셀(.xlsx) 파일을 받기 시작했어요 · 엑셀·한컴오피스·구글 시트에서 바로 열려요");
+    }
+  }
+  function exportCsv(){
+    var g = currentGroup();
+    var csv = buildCsv(g);
+    var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    var ok = downloadBlob(safeFileName(g.name) + "_모임회비_" + todayStr().replace(/-/g, "") + ".csv", blob);
+    if(ok){
+      if(isAndroidWebView()) showDownloadFallbackGuide("📱 여기서는 파일 저장이 막힐 수 있어요 · 💬 카톡에 올릴 내용 복사를 눌러 붙여넣거나, 오른쪽 위 ⋮ → Chrome으로 열어 주세요");
+      else showToast("📄 파일을 받기 시작했어요 · 파일이 안 보이면 💬 복사 버튼을 눌러 붙여넣어 주세요");
+    }
+  }
+
+  /* ===== 📄 PDF 저장 · 인쇄 전용 정산표 ===== */
+  function printAttendText(a){ return a === "att" ? "참석" : (a === "abs" ? "불참" : "미정"); }
+  /* #print-sheet를 이 모임의 최신 데이터로 채우고 HTML을 돌려준다. 평소 화면에는 숨겨져 있고 @media print에서만 보인다. */
+  function buildPrintSheet(g){
+    var box = $("print-sheet");
+    var t = computeTotals(g);
+    var info = computeDues(g);
+    var m = g.meeting || {};
+    var mLabel = monthLabel(info.month);
+    var created = xlsxCreatedText();
+    var att = 0, abs = 0, un = 0;
+    g.members.forEach(function(mem){ if(mem.attend === "att") att++; else if(mem.attend === "abs") abs++; else un++; });
+    var dateText = m.date ? (koreanDateLabel(m.date) + (m.time ? " " + m.time : "")) : "날짜 미정";
+    var h = [];
+    h.push('<h1 class="p-title">' + esc(g.emoji + " " + g.name) + ' 모임 회비 정산표</h1>');
+    h.push('<p class="p-sub">작성일 ' + esc(created) + " · 국민컴퓨터학원 '모임 일정·회비판'</p>");
+
+    h.push('<h2>모임 정보</h2>');
+    h.push('<table class="p-info"><tbody>');
+    h.push('<tr><th>모임 이름</th><td>' + esc(g.emoji + " " + g.name) + '</td><th>다음 모임</th><td>' + esc(dateText) + '</td></tr>');
+    h.push('<tr><th>장소</th><td>' + esc(m.place || "-") + '</td><th>메뉴</th><td>' + esc(m.menu || "-") + '</td></tr>');
+    h.push('<tr><th>참석 현황</th><td>' + esc("참석 " + att + "명 · 불참 " + abs + "명 · 미정 " + un + "명 (총 " + g.members.length + "명)") + '</td><th>메모</th><td>' + esc(m.memo || "-") + '</td></tr>');
+    h.push('</tbody></table>');
+
+    h.push('<h2>회비 요약</h2>');
+    h.push('<table class="p-summary"><tbody><tr><th>이월금</th><th>총 수입</th><th>총 지출</th><th>현재 총 잔액</th></tr>');
+    h.push('<tr><td class="num">' + esc(wonSigned(t.open)) + '</td><td class="num">' + esc(won(t.sumIn)) + '</td><td class="num">' + esc(won(t.sumOut)) + '</td><td class="num total">' + esc(wonSigned(t.bal)) + '</td></tr></tbody></table>');
+    h.push('<p class="p-formula">이월금 ' + esc(wonSigned(t.open)) + ' + 총 수입 ' + esc(won(t.sumIn)) + ' − 총 지출 ' + esc(won(t.sumOut)) + ' = 현재 총 잔액 ' + esc(wonSigned(t.bal)) + '</p>');
+
+    h.push('<h2>회원 명단 및 납부 현황 (' + g.members.length + '명)</h2>');
+    h.push('<table class="p-members"><thead><tr><th>번호</th><th>이름</th><th>전화번호</th><th>참석</th><th>' + esc(mLabel) + ' 납부</th><th class="num">납부액</th></tr></thead><tbody>');
+    var totalPaid = 0;
+    if(g.members.length === 0){
+      h.push('<tr><td colspan="6" class="p-empty">등록된 회원이 없습니다.</td></tr>');
+    } else {
+      g.members.forEach(function(mem, i){
+        var row = info.rows[i];
+        totalPaid += row.paid;
+        h.push('<tr><td class="ctr">' + (i + 1) + '</td><td>' + esc(mem.name) + '</td><td class="ctr">' + esc(mem.phone ? formatPhone(mem.phone) : "-") + '</td><td class="ctr">' + esc(printAttendText(mem.attend)) + '</td><td class="ctr">' + esc(xlsxDueStatusText(info, row)) + '</td><td class="num">' + esc(won(row.paid)) + '</td></tr>');
+      });
+    }
+    h.push('</tbody><tfoot><tr class="total"><td colspan="5">이번 달 납부 합계</td><td class="num">' + esc(won(totalPaid)) + '</td></tr></tfoot></table>');
+
+    h.push('<h2>입출금 내역 (' + g.ledger.length + '건)</h2>');
+    h.push('<table class="p-ledger"><thead><tr><th>번호</th><th>날짜</th><th>구분</th><th>내용</th><th>회원</th><th class="num">금액</th><th>메모</th></tr></thead><tbody>');
+    if(g.ledger.length === 0){
+      h.push('<tr><td colspan="7" class="p-empty">등록된 입출금 내역이 없습니다.</td></tr>');
+    } else {
+      sortedLedger(g).forEach(function(e, i){
+        var isOut = e.type === "out";
+        h.push('<tr><td class="ctr">' + (i + 1) + '</td><td class="ctr">' + esc(e.date) + '</td><td class="ctr ' + (isOut ? "out" : "in") + '">' + (isOut ? "지출" : "입금") + '</td><td>' + esc(e.title) + '</td><td>' + esc(e.memberName || "-") + '</td><td class="num ' + (isOut ? "out" : "in") + '">' + esc((isOut ? "-" : "+") + won(e.amount)) + '</td><td>' + esc(e.memo || "") + '</td></tr>');
+      });
+    }
+    h.push('</tbody><tfoot><tr class="total"><td colspan="5">현재 총 잔액 (이월 ' + esc(wonSigned(t.open)) + ' + 수입 ' + esc(won(t.sumIn)) + ' − 지출 ' + esc(won(t.sumOut)) + ')</td><td class="num">' + esc(wonSigned(t.bal)) + '</td><td></td></tr></tfoot></table>');
+    h.push('<p class="p-foot">국민컴퓨터학원 · 042-673-5666 · \'모임 일정·회비판\' 앱에서 출력한 정산표</p>');
+
+    var html = '<div class="print-sheet-inner">' + h.join("") + '</div>';
+    if(box) box.innerHTML = html;
+    return html;
+  }
+
+  function printCurrentGroup(){
+    var g = currentGroup();
+    buildPrintSheet(g);          // 인쇄 직전에 최신 데이터로 #print-sheet를 채운다
+    var opened = false;
+    try{
+      if(typeof window.print === "function"){ window.print(); opened = true; }
+    }catch(e){ opened = false; }
+    if(!opened) showToast("⚠️ 이 화면에서는 인쇄가 열리지 않아요 · 오른쪽 위 ⋮ → Chrome으로 열어 다시 눌러 주세요");
+    return opened;
+  }
+
+  /* ===== 엑셀·카톡용 TSV 복사 ===== */
+  function tsvCell(v){
+    return String(v == null ? "" : v).replace(/[\t\r\n]+/g, " ").trim();
+  }
+  function buildTsv(g){
+    var t = computeTotals(g);
+    var info = computeDues(g);
+    var m = g.meeting || {};
+    var mLabel = monthLabel(info.month);
+    var att = 0, abs = 0, un = 0;
+    g.members.forEach(function(mem){ if(mem.attend === "att") att++; else if(mem.attend === "abs") abs++; else un++; });
+    var lines = [];
+    function add(arr){ lines.push(arr.map(tsvCell).join("\t")); }
+    add([g.name + " 모임 회비 장부"]);
+    add(["작성일", todayStr()]);
+    lines.push("");
+    add(["■ 모임 정보"]);
+    add(["모임 이름", g.emoji + " " + g.name]);
+    add(["다음 모임", m.date ? (m.date + (m.time ? " " + m.time : "")) : "날짜 미정"]);
+    add(["장소", m.place || "-"]);
+    add(["메뉴", m.menu || "-"]);
+    add(["메모", m.memo || "-"]);
+    add(["참석 현황", "참석 " + att + "명 · 불참 " + abs + "명 · 미정 " + un + "명 (총 " + g.members.length + "명)"]);
+    lines.push("");
+    add(["■ 회비 정산"]);
+    add(["이월 총회비", String(t.open)]);
+    add(["총 회비 수입", String(t.sumIn)]);
+    add(["총 지출", String(t.sumOut)]);
+    add(["현재 총 잔액", String(t.bal)]);
+    add(["계산", "이월 총회비 " + wonSigned(t.open) + " + 총 수입 " + won(t.sumIn) + " − 총 지출 " + won(t.sumOut) + " = 현재 총 잔액 " + wonSigned(t.bal)]);
+    lines.push("");
+    add(["■ 회원 명단 (" + g.members.length + "명)"]);
+    add(["번호", "이름", "전화번호", "참석 여부", mLabel + " 납부", "납부액"]);
+    if(g.members.length === 0){
+      add(["등록된 회원이 없습니다."]);
+    } else {
+      g.members.forEach(function(mem, i){
+        var row = info.rows[i];
+        var attTxt = mem.attend === "att" ? "참석" : (mem.attend === "abs" ? "불참" : "미정");
+        var stTxt;
+        if(info.due > 0) stTxt = row.status === "paid" ? "납부" : (row.status === "partial" ? "일부 납부" : "미납");
+        else stTxt = row.paid > 0 ? "납부 기록 있음" : "-";
+        add([String(i + 1), mem.name, mem.phone ? formatPhone(mem.phone) : "-", attTxt, stTxt, String(row.paid)]);
+      });
+    }
+    lines.push("");
+    add(["■ 입출금 내역 (" + g.ledger.length + "건)"]);
+    add(["번호", "날짜", "구분", "내용", "회원", "금액(원)", "메모"]);
+    if(g.ledger.length === 0){
+      add(["등록된 입출금 내역이 없습니다."]);
+    } else {
+      sortedLedger(g).forEach(function(e, i){
+        add([String(i + 1), e.date, e.type === "out" ? "지출" : "입금", e.title, e.memberName || "-", String(e.type === "out" ? -e.amount : e.amount), e.memo || ""]);
+      });
+    }
+    lines.push("");
+    add(["합계", "이월 " + wonSigned(t.open) + " + 수입 " + won(t.sumIn) + " − 지출 " + won(t.sumOut) + " = 현재 총 잔액 " + wonSigned(t.bal)]);
+    return lines.join("\r\n");
+  }
+  function copyTextToClipboard(text, onDone){
+    var done = false;
+    function finish(ok){ if(done) return; done = true; if(onDone) onDone(ok); }
+    function legacyCopy(){
+      var ok = false;
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.left = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        try{ ta.focus(); }catch(e1){}
+        try{ ta.select(); }catch(e2){}
+        try{ if(ta.setSelectionRange) ta.setSelectionRange(0, text.length); }catch(e3){}
+        ok = !!(document.execCommand && document.execCommand("copy"));
+        try{ if(ta.parentNode && ta.parentNode.removeChild) ta.parentNode.removeChild(ta); }catch(e4){}
+      }catch(e){ ok = false; }
+      finish(ok);
+    }
+    try{
+      if(navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+        var p = navigator.clipboard.writeText(text);
+        if(p && typeof p.then === "function"){
+          p.then(function(){ finish(true); }, function(){ legacyCopy(); });
+          return;
+        }
+      }
+    }catch(e){}
+    legacyCopy();
+  }
+  function copyTsvToClipboard(){
+    var g = currentGroup();
+    var tsv = buildTsv(g);
+    copyTextToClipboard(tsv, function(ok){
+      if(ok) showToast("📋 표 형식으로 복사했어요! 엑셀 셀이나 메모를 길게 눌러 붙여넣어 주세요");
+      else showToast("⚠️ 자동 복사가 막혔어요. 오른쪽 위 ⋮ → Chrome으로 열어 다시 시도해 주세요");
+    });
+    return tsv;
+  }
+
+  /* ===== 카톡에 올릴 공지문 · 정산표 ===== */
+  function koreanDateLabel(dateStr){
+    if(!dateStr) return "";
+    var p = String(dateStr).split("-");
+    if(p.length < 3) return dateStr;
+    var d = parseDateStr(dateStr);
+    var day = (d && !isNaN(d.getTime()) && DAY_NAMES[d.getDay()]) ? (" (" + DAY_NAMES[d.getDay()] + ")") : "";
+    return Number(p[0]) + "년 " + Number(p[1]) + "월 " + Number(p[2]) + "일" + day;
+  }
+  function shortDateLabel(dateStr){
+    var p = String(dateStr || "").split("-");
+    if(p.length < 3) return dateStr || "";
+    return Number(p[1]) + "." + Number(p[2]);
+  }
+  function buildKakaoText(g){
+    var t = computeTotals(g);
+    var info = computeDues(g);
+    var m = g.meeting || {};
+    var lines = [];
+    lines.push("📢 [" + g.name + "] 모임 안내");
+    lines.push("");
+    lines.push("📅 날짜: " + (m.date ? (koreanDateLabel(m.date) + (m.time ? " " + m.time : "")) : "아직 정하지 않았어요"));
+    lines.push("📍 장소: " + (m.place || "아직 정하지 않았어요"));
+    if(m.menu) lines.push("🍽 메뉴: " + m.menu);
+    if(m.memo) lines.push("📝 메모: " + String(m.memo).replace(/\r?\n/g, " / "));
+    if(g.members.length > 0){
+      var attNames = [], absNames = [], unNames = [];
+      g.members.forEach(function(mem){
+        if(mem.attend === "att") attNames.push(mem.name);
+        else if(mem.attend === "abs") absNames.push(mem.name);
+        else unNames.push(mem.name);
+      });
+      lines.push("");
+      lines.push("👥 참석 여부");
+      if(attNames.length) lines.push("· 참석 " + attNames.length + "명: " + attNames.join(", "));
+      if(absNames.length) lines.push("· 불참 " + absNames.length + "명: " + absNames.join(", "));
+      if(unNames.length) lines.push("· 미정 " + unNames.length + "명: " + unNames.join(", "));
+    }
+    lines.push("");
+    lines.push("💰 회비 정산");
+    lines.push("· 이월금(원래 있던 돈): " + wonSigned(t.open));
+    lines.push("· 들어온 돈: " + won(t.sumIn));
+    lines.push("· 나간 돈: " + won(t.sumOut));
+    lines.push("· 현재 남은 돈: " + wonSigned(t.bal));
+    if(info.due > 0){
+      lines.push("· 한 사람당 회비: " + won(info.due));
+      var paidNames = [], unpaidNames = [];
+      info.rows.forEach(function(r){
+        if(r.status === "paid") paidNames.push(r.name);
+        else unpaidNames.push(r.name + (r.status === "partial" ? "(일부 냄)" : ""));
+      });
+      lines.push("· 이번 달 낸 사람 " + paidNames.length + "명: " + (paidNames.length ? paidNames.join(", ") : "없음"));
+      lines.push("· 이번 달 안 낸 사람 " + unpaidNames.length + "명: " + (unpaidNames.length ? unpaidNames.join(", ") : "없음"));
+    }
+    if(g.ledger.length > 0){
+      lines.push("");
+      lines.push("📋 최근 내역");
+      var list = sortedLedger(g);
+      var shown = list.slice(0, 5);
+      shown.forEach(function(e){
+        lines.push("· " + shortDateLabel(e.date) + " " + (e.type === "out" ? "➖ " + e.title + " " + won(e.amount) : "➕ " + e.title + " +" + won(e.amount)));
+      });
+      if(list.length > shown.length) lines.push("· … 외 " + (list.length - shown.length) + "건");
+    }
+    return lines.join("\n");
+  }
+  function copyKakaoToClipboard(){
+    var g = currentGroup();
+    var text = buildKakaoText(g);
+    copyTextToClipboard(text, function(ok){
+      if(ok) showToast("💬 복사했어요! 카톡 입력창을 길게 눌러 붙여넣어 주세요");
+      else showToast("⚠️ 자동 복사가 막혔어요. 오른쪽 위 ⋮ → Chrome으로 열어 다시 시도해 주세요");
+    });
+    return text;
+  }
+
+  /* ===== 모임 이름으로 파일 저장·불러오기 (.json) ===== */
+  var GROUP_FILE_VERSION = 3;
+
+  function groupFileName(g){
+    return safeFileName(g.name) + "_모임데이터.json";
+  }
+  function buildGroupFile(g){
+    return JSON.stringify({
+      app: "kukmin-gatherings",
+      kind: "group-file",
+      version: GROUP_FILE_VERSION,
+      savedAt: new Date().toISOString(),
+      name: g.name,
+      group: g
+    }, null, 2);
+  }
+  /* 접이식 '📋 텍스트로 백업·복원' 영역에 이 모임 JSON을 담고, 가능하면 바로 복사까지 해 둔다 */
+  function openTextBackup(g, json){
+    if(!json) json = buildGroupFile(g || currentGroup());
+    var box = $("text-backup-box");
+    var ta = $("group-backup-text");
+    if(ta) ta.value = json;
+    if(box){
+      try{ box.open = true; }catch(e){}
+      if(box.setAttribute) box.setAttribute("open", "");
+      if(box.classList) box.classList.add("open");
+      try{ if(box.scrollIntoView) box.scrollIntoView({ block: "nearest" }); }catch(e2){}
+    }
+    copyTextToClipboard(json, function(copied){
+      if(copied) showToast("💾 파일 저장 대신 이 모임 백업 글을 복사했어요 · 메모·카톡에 붙여넣어 보관하세요");
+      else showToast("💾 파일 저장이 막혔어요 · 아래 '📋 텍스트로 백업·복원' 칸의 글을 길게 눌러 복사해 두세요");
+    });
+    return json;
+  }
+  function copyGroupBackupText(){
+    var g = currentGroup();
+    var json = buildGroupFile(g);
+    var ta = $("group-backup-text");
+    if(ta) ta.value = json;
+    var box = $("text-backup-box");
+    if(box){
+      try{ box.open = true; }catch(e){}
+      if(box.setAttribute) box.setAttribute("open", "");
+    }
+    copyTextToClipboard(json, function(copied){
+      if(copied) showToast("📋 '" + g.name + "' 모임 백업 글을 복사했어요 · 메모·카톡에 붙여넣어 보관하세요");
+      else showToast("⚠️ 자동 복사가 막혔어요 · 아래 칸의 글을 길게 눌러 직접 복사해 주세요");
+    });
+    return json;
+  }
+  function loadGroupBackupText(){
+    var ta = $("group-backup-text");
+    var text = String((ta && ta.value) || "").trim();
+    if(!text){
+      showToast("⚠️ 먼저 불러올 백업 글을 위 칸에 붙여넣어 주세요");
+      if(ta && ta.focus) ta.focus();
+      return { ok: false, msg: "⚠️ 먼저 불러올 백업 글을 위 칸에 붙여넣어 주세요" };
+    }
+    return importGroupFileText(text);
+  }
+  function saveGroupFile(){
+    var g = currentGroup();
+    var json = buildGroupFile(g);
+    var blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    var ok = downloadBlob(groupFileName(g), blob, true);
+    if(ok && !isAndroidWebView()){
+      showToast("💾 '" + groupFileName(g) + "' 파일로 저장을 시작했어요 · 다운로드 폴더를 확인해 주세요");
+      return;
+    }
+    // 저장이 막혔거나 안드로이드 WebView/HTML 뷰어이면 텍스트 백업·복원 칸을 열어 바로 복사해 둔다
+    openTextBackup(g, json);
+  }
+  function applyLoadedGroupData(data){
+    if(!data || typeof data !== "object") return { ok: false, msg: "⚠️ 파일 내용이 올바르지 않아요" };
+    var incoming = [];
+    var switchedId = "";
+    var g, raw;
+    if(data.kind === "group-file" && data.group && typeof data.group === "object"){
+      g = normalizeGroup(data.group);
+      incoming.push(g);
+      switchedId = g.id;
+    } else if(Array.isArray(data.groups)){
+      data.groups.forEach(function(r){ if(r && typeof r === "object") incoming.push(normalizeGroup(r)); });
+      switchedId = data.currentGroupId || "";
+    } else if(data.name && (data.members || data.ledger || data.meeting)){
+      g = normalizeGroup(data);
+      incoming.push(g);
+      switchedId = g.id;
+    } else {
+      return { ok: false, msg: "⚠️ 이 앱에서 저장한 모임 파일이 아니에요" };
+    }
+    if(!incoming.length) return { ok: false, msg: "⚠️ 불러올 모임이 없어요" };
+
+    incoming.forEach(function(ng){
+      var idx = -1;
+      for(var i = 0; i < state.groups.length; i++){
+        if(state.groups[i].id === ng.id){ idx = i; break; }
+      }
+      if(idx < 0){
+        for(var j = 0; j < state.groups.length; j++){
+          if(state.groups[j].name === ng.name){ idx = j; break; }
+        }
+      }
+      if(idx >= 0) state.groups[idx] = ng;
+      else state.groups.push(ng);
+    });
+    var targetId = switchedId || incoming[0].id;
+    if(findGroup(targetId)) state.currentGroupId = targetId;
+    else state.currentGroupId = incoming[incoming.length - 1].id;
+    state.editingMemberId = null;
+    clearArmed();
+    save();
+    renderAll();
+    refreshContactSuggestions();
+    var gcur = currentGroup();
+    return { ok: true, msg: "📂 '" + gcur.name + "' 모임 데이터를 불러왔어요", count: incoming.length };
+  }
+  function importGroupFileText(text){
+    try{
+      var t = String(text == null ? "" : text).replace(/^\uFEFF/, "");
+      var data = JSON.parse(t);
+      var res = applyLoadedGroupData(data);
+      showToast(res.msg);
+      return res;
+    }catch(e){
+      showToast("⚠️ 파일을 읽지 못했어요. 이 앱에서 저장한 모임 파일인지 확인해 주세요");
+      return { ok: false, msg: "⚠️ 파일을 읽지 못했어요" };
+    }
+  }
+  function onGroupFileChange(e){
+    var input = $("group-file-input");
+    var files = (e && e.target && e.target.files) || (input && input.files);
+    var file = files && files[0];
+    if(!file) return;
+    try{
+      var reader = new FileReader();
+      reader.onload = function(){
+        var text = String(reader.result == null ? "" : reader.result);
+        importGroupFileText(text);
+      };
+      reader.onerror = function(){ showToast("⚠️ 파일을 읽지 못했어요. 다시 시도해 주세요"); };
+      reader.readAsText(file, "UTF-8");
+    }catch(err){
+      if(typeof file.text === "string") importGroupFileText(file.text);
+      else showToast("⚠️ 파일을 읽지 못했어요. 다시 시도해 주세요");
+    }
+    try{ input.value = ""; }catch(err2){}
+  }
+
+  /* ===== 이벤트 ===== */
+  function saveMeetingField(key, value){
+    var g = currentGroup();
+    g.meeting[key] = value;
+    save();
+    if(key === "date") updateDday();
+  }
+
+  $("m-date").addEventListener("change", function(){ saveMeetingField("date", $("m-date").value); });
+  $("m-time").addEventListener("change", function(){ saveMeetingField("time", $("m-time").value); });
+  $("m-place").addEventListener("input", function(){
+    saveMeetingField("place", $("m-place").value);
+    renderPlaceLinks();
+  });
+  $("m-menu").addEventListener("input", function(){
+    saveMeetingField("menu", $("m-menu").value);
+    renderPlaceLinks();
+  });
+  $("m-memo").addEventListener("input", function(){ saveMeetingField("memo", $("m-memo").value); });
+
+  function bindPlaceLink(id, kind, isNav){
+    var a = $(id);
+    if(!a) return;
+    a.addEventListener("click", function(e){
+      var g = currentGroup();
+      if(isNav){
+        var place = String(g.meeting.place || "").trim();
+        if(e && e.preventDefault) e.preventDefault();
+        if(!place){
+          showToast("⚠️ 먼저 장소를 입력해 주세요");
+          return;
+        }
+        var scheme = buildNavUrl(kind, place);
+        var web = buildNavFallbackUrl(kind, place);
+        a.setAttribute("href", scheme);
+        if(kind === "tmap"){
+          try{ window.location.href = scheme; }catch(err){}
+          showToast("🚗 티맵 앱이 깔려 있으면 티맵으로 열려요. 안 열리면 카카오내비·구글맵·네이버 지도를 눌러 주세요");
+          return;
+        }
+        launchSchemeWithFallback(scheme, web);
+      } else {
+        var query = searchQueryFor(g);
+        if(e && e.preventDefault) e.preventDefault();
+        if(!query){
+          showToast("⚠️ 먼저 장소나 메뉴를 입력해 주세요");
+          return;
+        }
+        var url = buildSearchUrl(kind, query);
+        a.setAttribute("href", url);
+        try{ window.location.href = url; }catch(err){}
+      }
+    });
+  }
+  bindPlaceLink("nav-tmap", "tmap", true);
+  bindPlaceLink("nav-kakao", "kakao", true);
+  bindPlaceLink("nav-google", "google", true);
+  bindPlaceLink("nav-naver", "naver", true);
+  bindPlaceLink("search-naver", "naver", false);
+  bindPlaceLink("search-google", "google", false);
+
+  /* 앱이 열려 화면을 떠나면 웹 폴백 취소 */
+  window.addEventListener("blur", onNavPageLeave);
+  window.addEventListener("pagehide", onNavPageLeave);
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) onNavPageLeave();
+  });
+
+  $("btn-del-group").addEventListener("click", function(){
+    var g = currentGroup();
+    armOrConfirm("g:" + g.id, function(){
+      var idx = -1;
+      for(var i = 0; i < state.groups.length; i++){ if(state.groups[i].id === g.id){ idx = i; break; } }
+      if(idx < 0) return;
+      var name = g.name;
+      state.groups.splice(idx, 1);
+      state.editingMemberId = null;
+      if(state.groups.length === 0){
+        var ng = emptyGroup("내 모임", "👥");
+        state.groups.push(ng);
+        state.currentGroupId = ng.id;
+      } else if(state.currentGroupId === g.id){
+        var next = state.groups[Math.min(idx, state.groups.length - 1)];
+        state.currentGroupId = next.id;
+      }
+      save();
+      renderAll();
+      showToast("🗑️ '" + name + "' 모임을 삭제했어요");
+    }, updateArmStates);
+  });
+
+  $("btn-group-add-ok").addEventListener("click", submitGroupAdd);
+  $("btn-group-add-cancel").addEventListener("click", hideGroupAddForm);
+  $("new-group-name").addEventListener("keydown", function(e){
+    if(e && e.key === "Enter"){ e.preventDefault(); submitGroupAdd(); }
+  });
+
+  /* 회원 추가 */
+  function submitAddMember(){
+    var inp = $("new-member");
+    var ph = $("new-phone");
+    var name = String(inp.value || "").trim();
+    var phone = String(ph.value || "").trim();
+    if(!name){
+      showToast("⚠️ 회원 이름을 먼저 적어 주세요");
+      if(inp.focus) inp.focus();
+      return;
+    }
+    var g = currentGroup();
+    g.members.push({ id: uid(), name: name, phone: phone, attend: "" });
+    save();
+    inp.value = "";
+    ph.value = "";
+    renderMembersBlock();
+    showToast("✅ " + name + " 회원을 추가했어요" + (phone ? " · 📞 " + formatPhone(phone) : ""));
+  }
+  $("btn-add-member").addEventListener("click", submitAddMember);
+  $("new-member").addEventListener("keydown", function(e){ if(e && e.key === "Enter"){ e.preventDefault(); submitAddMember(); } });
+  $("new-phone").addEventListener("keydown", function(e){ if(e && e.key === "Enter"){ e.preventDefault(); submitAddMember(); } });
+
+  /* ===== 📇 안드로이드 Chrome 연락처 선택(Contact Picker API) ===== */
+  var CONTACT_PICKER_HINT = "안드로이드 Chrome에서 웹주소로 열면 주소록에서 바로 고를 수 있어요";
+  function contactPickerSupported(){
+    try{
+      return !!(navigator && navigator.contacts && typeof navigator.contacts.select === "function");
+    }catch(e){ return false; }
+  }
+  /* Chrome이 돌려준 연락처 목록([{name:["홍길동"], tel:["010-..."]}])을 현재 모임 회원으로 등록.
+     이름이 같거나 전화번호가 같은 사람은 건너뛰고 결과를 안내한다. */
+  function addPickedContacts(list){
+    var g = currentGroup();
+    var arr = Array.isArray(list) ? list : [];
+    var added = 0, skipped = [], nameless = 0;
+    arr.forEach(function(c){
+      if(!c) return;
+      var name = "";
+      if(Object.prototype.toString.call(c.name) === "[object Array]"){ if(c.name.length) name = String(c.name[0] || "").trim(); }
+      else if(typeof c.name === "string"){ name = c.name.trim(); }
+      var phone = "";
+      if(Object.prototype.toString.call(c.tel) === "[object Array]"){
+        for(var ti = 0; ti < c.tel.length && !phone; ti++){ if(c.tel[ti]) phone = String(c.tel[ti]).trim(); }
+      } else if(typeof c.tel === "string"){ phone = c.tel.trim(); }
+      if(!name){ nameless++; return; }
+      var nKey = normName(name);
+      var pDigits = phone.replace(/[^0-9]/g, "");
+      var isDup = false;
+      for(var i = 0; i < g.members.length; i++){
+        var m = g.members[i];
+        var sameName = normName(m.name) === nKey;
+        var samePhone = !!(pDigits && m.phone && String(m.phone).replace(/[^0-9]/g, "") === pDigits);
+        if(sameName || samePhone){ isDup = true; break; }
+      }
+      if(isDup){ skipped.push(name); return; }
+      g.members.push({ id: uid(), name: name, phone: phone ? formatPhone(phone) : "", attend: "" });
+      added++;
+    });
+    if(added > 0){ save(); renderMembersBlock(); }
+    var msg;
+    if(added > 0){
+      msg = "📇 주소록에서 " + added + "명을 회원으로 넣었어요";
+      if(skipped.length) msg += " · 이미 있는 " + skipped.length + "명은 건너뛰었어요";
+    } else if(skipped.length){
+      var names = skipped.slice(0, 3).join(", ") + (skipped.length > 3 ? " 외 " + (skipped.length - 3) + "명" : "");
+      msg = "이미 회원으로 있는 사람이에요 (" + names + ")";
+    } else if(arr.length === 0){
+      msg = "고른 연락처가 없어요";
+    } else {
+      msg = "⚠️ 이름이 있는 연락처를 찾지 못했어요";
+    }
+    return { added: added, skipped: skipped, nameless: nameless, msg: msg };
+  }
+  function pickContactsFromPhone(){
+    if(!contactPickerSupported()){
+      showToast(CONTACT_PICKER_HINT);
+      return false;
+    }
+    var p;
+    try{
+      p = navigator.contacts.select(["name", "tel"], { multiple: true });
+    }catch(e){
+      showToast(CONTACT_PICKER_HINT);
+      return false;
+    }
+    if(!p || typeof p.then !== "function"){
+      showToast(CONTACT_PICKER_HINT);
+      return false;
+    }
+    p.then(function(list){
+      var res = addPickedContacts(list);
+      showToast(res.msg);
+    }, function(err){
+      var nm = (err && err.name) ? String(err.name) : "";
+      if(nm === "AbortError") return;   // 사용자가 그냥 닫은 것
+      showToast("⚠️ 주소록을 열지 못했어요 · Chrome에서 다시 눌러 주세요");
+    });
+    return true;
+  }
+  $("btn-pick-contacts").addEventListener("click", pickContactsFromPhone);
+
+  /* 여러 명 한꺼번에 추가 */
+  function parseMemberLine(line){
+    var s = String(line == null ? "" : line).replace(/\uFEFF/g, "").trim();
+    if(!s) return null;
+    var name = "", phone = "";
+    var parts = s.split(/[,\t;]+/);
+    if(parts.length >= 2){
+      name = parts[0].trim();
+      phone = parts.slice(1).join(" ").trim();
+    } else {
+      var mt = s.match(/^(.+?)\s+([0-9+\-()]{7,})$/);
+      if(mt){ name = mt[1].trim(); phone = mt[2].trim(); }
+      else {
+        if(/^[0-9+\-() ]{7,}$/.test(s)) return null;
+        name = s; phone = "";
+      }
+    }
+    if(!name) return null;
+    return { name: name, phone: phone };
+  }
+  $("btn-bulk-add").addEventListener("click", function(){
+    var ta = $("bulk-text");
+    var lines = String(ta.value || "").split(/\r?\n/);
+    var g = currentGroup();
+    var added = 0;
+    lines.forEach(function(line){
+      var parsed = parseMemberLine(line);
+      if(!parsed) return;
+      g.members.push({ id: uid(), name: parsed.name, phone: parsed.phone, attend: "" });
+      added++;
+    });
+    if(added === 0){
+      showToast("⚠️ 추가할 사람이 없어요. 한 줄에 '이름, 전화번호'로 적어 주세요");
+      return;
+    }
+    save();
+    ta.value = "";
+    renderMembersBlock();
+    showToast("✅ " + added + "명을 한꺼번에 추가했어요");
+  });
+
+  /* 이월 총회비 */
+  function onOpeningInput(){
+    var g = currentGroup();
+    var el = $("opening-balance");
+    var n = Math.round(Number(el.value));
+    g.openingBalance = isFinite(n) ? n : 0;
+    save();
+    renderSummary();
+  }
+  $("opening-balance").addEventListener("input", onOpeningInput);
+  $("opening-balance").addEventListener("change", onOpeningInput);
+
+  /* 1인당 회비 · 기준 달 */
+  function onDueAmountInput(){
+    var g = currentGroup();
+    var el = $("due-amount");
+    var n = Math.round(Number(el.value));
+    g.dueAmount = (isFinite(n) && n > 0) ? n : 0;
+    save();
+    renderDues();
+  }
+  $("due-amount").addEventListener("input", onDueAmountInput);
+  $("due-amount").addEventListener("change", onDueAmountInput);
+  $("due-month").addEventListener("change", function(){ renderDues(); });
+  $("due-month").addEventListener("input", function(){ renderDues(); });
+
+  /* 입출금 구분 토글 */
+  $("type-in").addEventListener("click", function(){ state.ledgerType = "in"; renderTypeToggle(); });
+  $("type-out").addEventListener("click", function(){ state.ledgerType = "out"; renderTypeToggle(); });
+
+  $("btn-add-ledger").addEventListener("click", function(){
+    var g = currentGroup();
+    var date = $("l-date").value || todayStr();
+    var type = state.ledgerType;
+    var title = String($("l-title").value || "").trim();
+    var amountRaw = $("l-amount").value;
+    var amount = Math.round(Number(amountRaw));
+    var memo = String($("l-memo").value || "").trim();
+    var selEl = $("l-member");
+    var memberId = selEl ? String(selEl.value || "") : "";
+    var member = null;
+    if(memberId){
+      for(var i = 0; i < g.members.length; i++){ if(g.members[i].id === memberId) member = g.members[i]; }
+    }
+    if(!title && type === "in" && member){
+      title = Number(String(date).slice(5, 7)) + "월 회비 - " + member.name;
+    }
+    if(!title){
+      showToast("⚠️ 내용(항목)을 적어 주세요");
+      $("l-title").focus();
+      return;
+    }
+    if(!amountRaw || !isFinite(amount) || amount <= 0){
+      showToast("⚠️ 금액을 1원 이상 바르게 적어 주세요");
+      $("l-amount").focus();
+      return;
+    }
+    g.ledger.push({
+      id: uid(), date: date, type: type, title: title, amount: amount, memo: memo,
+      memberId: (type === "in" && member) ? member.id : "",
+      memberName: (type === "in" && member) ? member.name : ""
+    });
+    save();
+    $("l-title").value = "";
+    $("l-amount").value = "";
+    $("l-memo").value = "";
+    if(selEl) selEl.value = "";
+    renderLedger();
+    showToast("✅ " + (type === "out" ? "지출 " : "입금 ") + won(amount) + "을 기록했어요");
+  });
+
+  /* 내보내기 버튼 */
+  $("btn-export-xls").addEventListener("click", exportXlsx);
+  $("btn-print-pdf").addEventListener("click", printCurrentGroup);
+  $("btn-export-csv").addEventListener("click", exportCsv);
+  $("btn-copy-kakao").addEventListener("click", copyKakaoToClipboard);
+  $("btn-copy-tsv").addEventListener("click", copyTsvToClipboard);
+
+  /* 큰 탭 3개 전환 */
+  ["1", "2", "3"].forEach(function(n){
+    var tb = $("tab-btn-" + n);
+    if(tb) tb.addEventListener("click", function(){ switchTab(n); });
+  });
+
+  /* 연락처(.vcf) 불러오기 */
+  $("btn-import-vcf").addEventListener("click", function(){
+    var inp = $("vcf-file-input");
+    if(inp && inp.click) inp.click();
+  });
+  $("vcf-file-input").addEventListener("change", onVcfFileChange);
+
+  /* 모임 파일 저장·불러오기 */
+  $("btn-save-file").addEventListener("click", saveGroupFile);
+  $("btn-load-file").addEventListener("click", function(){
+    var inp = $("group-file-input");
+    if(inp && inp.click) inp.click();
+  });
+  $("group-file-input").addEventListener("change", onGroupFileChange);
+
+  /* 텍스트로 백업·복원 */
+  $("btn-backup-copy").addEventListener("click", copyGroupBackupText);
+  $("btn-backup-load").addEventListener("click", loadGroupBackupText);
+
+  /* ✨ 예시 채워보기 · 🧹 이 모임 비우기 (2번 탭 확인) */
+  $("btn-fill-example").addEventListener("click", loadExampleData);
+  $("btn-clear-group").addEventListener("click", function(){
+    var g = currentGroup();
+    if(!g) return;
+    armOrConfirm("clear:" + g.id, clearCurrentGroup, updateArmStates);
+  });
+
+  /* ===== 초기화 ===== */
+  load();
+  loadContacts();
+  $("l-date").value = todayStr();
+  if(!$("due-month").value) $("due-month").value = todayStr().slice(0, 7);
+  attachNameAutofill($("new-member"), $("new-phone"));
+  renderAll();
+  refreshContactSuggestions();
+
+  /* 검증용(테스트) 도우미 — 앱 동작에는 영향 없음 */
+  window.__gatherApp = {
+    state: state,
+    currentGroup: currentGroup,
+    defaultState: defaultState,
+    exampleData: exampleData,
+    loadExampleData: loadExampleData,
+    clearCurrentGroup: clearCurrentGroup,
+    isGroupEmpty: isGroupEmpty,
+    openTextBackup: openTextBackup,
+    copyGroupBackupText: copyGroupBackupText,
+    loadGroupBackupText: loadGroupBackupText,
+    saveGroupFile: saveGroupFile,
+    computeTotals: computeTotals,
+    computeDues: computeDues,
+    buildNavUrl: buildNavUrl,
+    buildNavFallbackUrl: buildNavFallbackUrl,
+    buildSearchUrl: buildSearchUrl,
+    searchQueryFor: searchQueryFor,
+    buildXlsxBytes: buildXlsxBytes,
+    buildXlsxFiles: buildXlsxFiles,
+    buildZipStore: buildZipStore,
+    buildPrintSheet: buildPrintSheet,
+    printCurrentGroup: printCurrentGroup,
+    exportXlsx: exportXlsx,
+    buildCsv: buildCsv,
+    buildTsv: buildTsv,
+    buildKakaoText: buildKakaoText,
+    copyKakaoToClipboard: copyKakaoToClipboard,
+    switchTab: switchTab,
+    getActiveTab: getActiveTab,
+    save: save,
+    renderAll: renderAll,
+    renderLedger: renderLedger,
+    todayStr: todayStr,
+    buildGroupFile: buildGroupFile,
+    applyLoadedGroupData: applyLoadedGroupData,
+    importGroupFileText: importGroupFileText,
+    groupFileName: groupFileName,
+    parseVcf: parseVcf,
+    decodeQuotedPrintable: decodeQuotedPrintable,
+    importVcfText: importVcfText,
+    lookupContactPhone: lookupContactPhone,
+    refreshContactSuggestions: refreshContactSuggestions,
+    copyTextToClipboard: copyTextToClipboard,
+    copyTsvToClipboard: copyTsvToClipboard,
+    formatPhone: formatPhone,
+    telHref: telHref,
+    parseMemberLine: parseMemberLine,
+    contactPickerSupported: contactPickerSupported,
+    pickContactsFromPhone: pickContactsFromPhone,
+    addPickedContacts: addPickedContacts
+  };
+
+})();
+</script>
+</body>
+</html>
